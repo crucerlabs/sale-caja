@@ -87,7 +87,8 @@ export async function payAsTeam(page: Page) {
   counter += 1;
   const phone = `56${String(Date.now()).slice(-5)}${String(counter).padStart(3, "0")}`;
   await page.getByLabel("Celular de tu cliente").fill(phone);
-  await page.getByText("Le dije para qué es y aceptó recibir este cobro.").click();
+  // SALE rewords this consent now and then: what stays is that the customer accepted the charge.
+  await page.getByRole("checkbox", { name: /aceptó recibir este cobro/ }).check();
   await page.getByRole("button", { name: "Mandar a su banco" }).click();
   await expect(page.getByRole("heading", { name: "Esperando el pago" })).toBeVisible();
   const response = await page.request.post(`${BOARD}/pagar-push`);
