@@ -26,8 +26,13 @@
 
     <form id="weight" class="card" hidden>
       <h2 id="weight-title"></h2>
+      <div class="choices" role="group" aria-label="Rápido">
+        <button type="button" data-grams="250">¼ kg</button>
+        <button type="button" data-grams="500">½ kg</button>
+        <button type="button" data-grams="1000">1 kg</button>
+      </div>
       <fieldset>
-        <legend>¿Cómo lo pide?</legend>
+        <legend>O dime cuánto</legend>
         <div class="choices">
           <label><input type="radio" name="by" value="grams" checked />En gramos</label>
           <label><input type="radio" name="by" value="pesos" />En pesos</label>

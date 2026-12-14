@@ -42,6 +42,6 @@ Este módulo es **Caja**: sustituyó a Propina, el ejemplo de la plantilla. La m
 | `kit/contract/`  | El contrato: `capabilities.md`, `screens.md`, `events.md`, `openapi.yaml`, `schemas/`                                   |
 | `kit/sale/`      | `Client` (proponer, `AsMerchant`), `Receiver` (eventos), `Render` (pantallas), `OpenDB`, `Migrate`, `Handler` y `Serve` |
 | `kit/saletest/`  | Base aparte, eventos firmados y un SALE falso para las pruebas                                                          |
-| `internal/caja/` | Catálogo, ventas, pantallas (`team` y `merchant`) y sus pruebas                                                         |
+| `internal/caja/` | Catálogo, existencias, ventas, pantallas (`team` y `merchant`) y sus pruebas                                            |
 | `cmd/server/`    | Variables, rutas y arranque                                                                                             |
 | `e2e/sale.ts`    | Pagar y entrar como comercio en las pruebas de navegador; `openTeamScreen` y `payAsTeam` para la caja                   |

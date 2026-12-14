@@ -113,3 +113,42 @@ test("a bill mixes pieces, grams, pesos of a weighed product and Varios", async 
   await expect(page.getByText("$107.00", { exact: true }).first()).toBeVisible();
   await payAsTeam(page);
 });
+
+test("a paid sale takes from the stock and both sides see what runs low", async ({
+  page,
+  browser,
+}) => {
+  const name = `Galletas ${Date.now()}`;
+  const ownerContext = await browser.newContext();
+  const settings = await openMerchantScreen(await ownerContext.newPage(), "caja");
+  await settings.getByLabel("Nombre").fill(name);
+  await settings.getByLabel("Precio por pieza, en pesos").fill("15");
+  await settings.getByLabel("Avísame cuando queden (piezas)").fill("1");
+  await settings.getByRole("button", { name: "Guardar" }).click();
+  await settings.getByRole("button", { name: `Recibí ${name}` }).click();
+  await settings.getByLabel("¿Cuánto llegó? (piezas)").fill("3");
+  await settings.getByRole("button", { name: "Anotar" }).click();
+  await expect(settings.getByText(`${name} · $15.00 · Quedan 3`)).toBeVisible();
+
+  const register = await openTeamScreen(page, "caja");
+  await register.getByLabel("Buscar producto").fill(name);
+  await register.getByRole("button", { name: `Agregar ${name}`, exact: true }).click();
+  await register.getByRole("button", { name: `Agregar uno de ${name}` }).click();
+  await register.getByRole("button", { name: "Cobrar $30.00" }).click();
+  await payAsTeam(page);
+
+  // payment.paid reaches the module on its own: reopen until the stock shows it.
+  await expect(async () => {
+    const again = await openMerchantScreen(await ownerContext.newPage(), "caja");
+    await expect(again.getByText(`⚠ ${name} · $15.00 · Quedan 1`)).toBeVisible({ timeout: 2_000 });
+    await expect(
+      again.getByRole("list", { name: "Por acabarse" }).getByText(`${name} · Quedan 1`),
+    ).toBeVisible();
+  }).toPass({ timeout: 30_000 });
+
+  const counter = await openTeamScreen(await (await browser.newContext()).newPage(), "caja");
+  await counter.getByLabel("Buscar producto").fill(name);
+  await expect(
+    counter.getByRole("button", { name: `Agregar ${name} (por acabarse)` }),
+  ).toContainText(`⚠ ${name}`);
+});

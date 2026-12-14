@@ -26,13 +26,32 @@
         <span id="price-label">Precio por pieza, en pesos</span>
         <input name="price" type="number" inputmode="decimal" min="0.01" max="{{.MaxPesos}}" step="0.01" required placeholder="0.00" />
       </label>
+      <label>
+        <span id="low-label">Avísame cuando queden (piezas)</span>
+        <input name="low" type="number" min="0" max="1000000000" step="1" placeholder="Opcional" />
+      </label>
+      <p id="kind-warning" class="muted" hidden>Al cambiar cómo se vende, se borra lo que contaste.</p>
       <label class="check"><input name="favorite" type="checkbox" />Favorito: sale primero en la caja</label>
       <button class="primary">Guardar</button>
       <button id="cancel" type="button" hidden>Cancelar</button>
     </form>
+    <form id="stock" class="card" hidden>
+      <h2 id="stock-title"></h2>
+      <label>
+        <span id="stock-label"></span>
+        <input name="amount" type="number" required />
+      </label>
+      <button class="primary">Anotar</button>
+      <button id="stop-counting" type="button" hidden>Ya no contarlo</button>
+      <button id="stock-cancel" type="button">Cancelar</button>
+    </form>
     <p id="saved" role="status" hidden>Guardado.</p>
     <p id="problem" class="problem" role="alert" hidden></p>
     <button id="retry" type="button" hidden>Intentar otra vez</button>
+    <section id="low-section" class="stack" hidden>
+      <h2>Por acabarse</h2>
+      <ul id="low-list" class="catalog" aria-label="Por acabarse"></ul>
+    </section>
     <section class="stack">
       <h2>Tus productos</h2>
       <ul id="catalog" class="catalog" aria-label="Tus productos"></ul>

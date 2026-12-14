@@ -17,6 +17,7 @@ body.register {
 .bill li,
 .catalog li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 6px 0;
@@ -32,4 +33,8 @@ body.register {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* Four buttons do not fit next to a name on a phone: the name takes its own line. */
+.catalog li > span:first-child {
+  flex-basis: 100%;
 }

@@ -165,7 +165,7 @@ func (s *Service) productsByID(ctx context.Context, install uuid.UUID, lines []L
 	rows, _ := s.db.Query(ctx, `
 		SELECT id, name, price_cents, favorite, kind FROM products
 		WHERE install_id = $1 AND active AND id = ANY($2)`, install, ids)
-	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[Product])
+	products, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[Product])
 	if err != nil {
 		return nil, fmt.Errorf("read the bill's products: %w", err)
 	}
@@ -223,6 +223,26 @@ func (s *Service) MarkPaid(ctx context.Context, tx pgx.Tx, paid sale.Payment) er
 	}
 	if tag.RowsAffected() == 0 {
 		s.log.Error("payment for an unknown or already paid sale", "sale", id, "payment", paid.PaymentID)
+		return nil
+	}
+	return takeFromStock(ctx, tx, id, paid.InstallID)
+}
+
+// takeFromStock runs once per sale, in the payment's transaction: pieces or grams, only where the product
+// is still sold the same way and the owner counts it. Selling past zero is allowed and shows as negative.
+func takeFromStock(ctx context.Context, tx pgx.Tx, saleID, install uuid.UUID) error {
+	_, err := tx.Exec(ctx, `
+		UPDATE products p SET stock = p.stock - sold.amount
+		FROM (
+			SELECT (l->>'product_id')::uuid AS id, l->>'kind' AS kind,
+				sum(CASE l->>'kind' WHEN 'weight' THEN (l->>'grams')::bigint ELSE (l->>'quantity')::bigint END) AS amount
+			FROM sales, jsonb_array_elements(sales.lines) l
+			WHERE sales.id = $1 AND sales.install_id = $2 AND l->>'kind' IN ('unit', 'weight')
+			GROUP BY 1, 2
+		) sold
+		WHERE p.id = sold.id AND p.kind = sold.kind AND p.install_id = $2 AND p.stock IS NOT NULL`, saleID, install)
+	if err != nil {
+		return fmt.Errorf("take from stock: %w", err)
 	}
 	return nil
 }

@@ -68,10 +68,12 @@ function renderProducts() {
       const item = document.createElement("li");
       const name = document.createElement("span");
       const price = document.createElement("span");
-      name.textContent = product.name;
+      // Only a mark: this list is public, so it never says how many are left.
+      name.textContent = product.low ? `⚠ ${product.name}` : product.name;
       price.textContent = priceLabel(product);
       price.className = "muted";
-      const pick = button("", `Agregar ${product.name}`, () => pickProduct(product));
+      const low = product.low ? " (por acabarse)" : "";
+      const pick = button("", `Agregar ${product.name}${low}`, () => pickProduct(product));
       pick.append(name, price);
       item.append(pick);
       return item;
@@ -169,6 +171,12 @@ function addWeighed() {
   addLine(line);
 }
 
+/** A quarter, a half or a whole kilo: how people order at the counter. */
+function addKilos(grams) {
+  weightForm.hidden = true;
+  addLine({ product: weighing, grams });
+}
+
 function addFree() {
   addLine({ amountCents: toCents(freeForm.elements.pesos.value) });
   freeForm.hidden = true;
@@ -216,6 +224,9 @@ async function charge() {
 }
 
 find("#search").addEventListener("input", renderProducts);
+for (const quick of weightForm.querySelectorAll("[data-grams]")) {
+  quick.addEventListener("click", () => addKilos(Number(quick.dataset.grams)));
+}
 find("#retry").addEventListener("click", () => attempt(load));
 find("#charge").addEventListener("click", () => attempt(charge));
 find("#add-free").addEventListener("click", () => {

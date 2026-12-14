@@ -29,6 +29,8 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /settings/products", s.sale.AsMerchant(s.log, s.addProduct))
 	mux.HandleFunc("PUT /settings/products/{id}", s.sale.AsMerchant(s.log, s.updateProduct))
 	mux.HandleFunc("DELETE /settings/products/{id}", s.sale.AsMerchant(s.log, s.removeProduct))
+	mux.HandleFunc("POST /settings/products/{id}/stock", s.sale.AsMerchant(s.log, s.receiveStock))
+	mux.HandleFunc("PUT /settings/products/{id}/stock", s.sale.AsMerchant(s.log, s.countStock))
 	mux.HandleFunc("GET /{file}", func(w http.ResponseWriter, r *http.Request) {
 		switch name := r.PathValue("file"); name {
 		case "caja.css", "register.js", "settings.js":
@@ -56,7 +58,12 @@ func (s *Service) listForTeam(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	s.replyProducts(w, r, install)
+	products, err := s.TeamProducts(r.Context(), install)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	sale.Reply(w, http.StatusOK, map[string]any{"products": products})
 }
 
 func (s *Service) sell(w http.ResponseWriter, r *http.Request) {
@@ -79,11 +86,7 @@ func (s *Service) sell(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) listForOwner(w http.ResponseWriter, r *http.Request, merchant sale.Merchant) {
-	s.replyProducts(w, r, merchant.InstallID)
-}
-
-func (s *Service) replyProducts(w http.ResponseWriter, r *http.Request, install uuid.UUID) {
-	products, err := s.Products(r.Context(), install)
+	products, err := s.Products(r.Context(), merchant.InstallID)
 	if err != nil {
 		s.fail(w, err)
 		return
@@ -126,21 +129,57 @@ func (s *Service) removeProduct(w http.ResponseWriter, r *http.Request, merchant
 	s.replyCatalogError(w, s.RemoveProduct(r.Context(), merchant.InstallID, id))
 }
 
+func (s *Service) receiveStock(w http.ResponseWriter, r *http.Request, merchant sale.Merchant) {
+	var in struct {
+		Received int64 `json:"received"`
+	}
+	id, ok := readStockChange(w, r, &in)
+	if ok {
+		s.replyCatalogError(w, s.ReceiveStock(r.Context(), merchant.InstallID, id, in.Received))
+	}
+}
+
+func (s *Service) countStock(w http.ResponseWriter, r *http.Request, merchant sale.Merchant) {
+	var in struct {
+		Count *int64 `json:"count"`
+	}
+	id, ok := readStockChange(w, r, &in)
+	if ok {
+		s.replyCatalogError(w, s.CountStock(r.Context(), merchant.InstallID, id, in.Count))
+	}
+}
+
+func readStockChange(w http.ResponseWriter, r *http.Request, in any) (uuid.UUID, bool) {
+	if !sale.ReadJSON(w, r, in) {
+		return uuid.Nil, false
+	}
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		sale.ReplyError(w, http.StatusNotFound, notFoundText)
+		return uuid.Nil, false
+	}
+	return id, true
+}
+
 // replyCatalogError answers a catalog change; nil means it was saved.
 func (s *Service) replyCatalogError(w http.ResponseWriter, err error) {
 	switch {
 	case err == nil:
 		w.WriteHeader(http.StatusNoContent)
 	case errors.Is(err, ErrInvalidProduct):
-		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("Escribe un nombre de hasta %d letras y un precio de $0.01 a %s.", maxNameLength, pesos(maxPriceCents)))
+		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("Escribe un nombre de hasta %d letras, un precio de $0.01 a %s y existencias sin negativos.", maxNameLength, pesos(maxPriceCents)))
+	case errors.Is(err, ErrInvalidStock):
+		sale.ReplyError(w, http.StatusBadRequest, "Escribe una cantidad de 0 a 1,000,000 kg o 1,000,000,000 piezas.")
 	case errors.Is(err, ErrTooMany):
 		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("Llegaste al máximo de %d productos. Quita alguno para agregar otro.", maxProductCount))
 	case errors.Is(err, ErrNotFound):
-		sale.ReplyError(w, http.StatusNotFound, "Ese producto ya no existe. Recarga la pantalla.")
+		sale.ReplyError(w, http.StatusNotFound, notFoundText)
 	default:
 		s.fail(w, err)
 	}
 }
+
+const notFoundText = "Ese producto ya no existe. Recarga la pantalla."
 
 func (s *Service) fail(w http.ResponseWriter, err error) {
 	s.log.Error("caja", "error", err)

@@ -3,10 +3,10 @@
   "contract": "1",
   "id": "caja",
   "name": "Caja",
-  "description": "Quien atiende arma la cuenta tocando tus productos y cobra con SALE.",
+  "description": "Quien atiende arma la cuenta tocando tus productos, por pieza o por peso, y cobra con SALE. Lleva tus existencias y te avisa qué se está acabando.",
   "operator": {
-    "name": "SALE",
-    "contact": "https://github.com/sale-mx/sale-modulo"
+    "name": "Arturo Cantú",
+    "contact": "https://github.com/Cantuuuu/sale-caja"
   },
   "screens": {
     "team": "/team",
@@ -16,7 +16,7 @@
     "path": "/events"
   },
   "stores": [
-    "Productos y precios de cada comercio",
+    "Productos, precios y existencias de cada comercio",
     "Cada venta con sus productos y si se pagó, sin datos de quien pagó"
   ],
   "external_services": []
