@@ -1,0 +1,15 @@
+{
+  "$schema": "./kit/contract/schemas/manifest.schema.json",
+  "contract": "1",
+  "id": "propina",
+  "name": "Propina",
+  "description": "Tus clientes eligen cuánta propina dejar antes de pagar su cuenta.",
+  "operator": { "name": "SALE", "contact": "https://github.com/sale-mx/sale-modulo" },
+  "screens": { "customer": "/", "team": "/team", "merchant": "/settings" },
+  "events": { "path": "/events" },
+  "stores": [
+    "Los porcentajes que ofrece cada comercio",
+    "Cuenta y propina de cada pago, sin datos de quien pagó"
+  ],
+  "external_services": []
+}
