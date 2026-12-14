@@ -41,6 +41,25 @@ function lineLabel({ product, quantity, grams, amountCents }) {
   return `${quantity} × ${product.name}`;
 }
 
+/** The smaller line under each bill line: what it costs per piece or per kilo. */
+function lineDetail({ product, quantity }) {
+  if (!product) return "Importe libre";
+  return quantity ? `${pesos(product.price_cents)} c/u` : `${pesos(product.price_cents)} el kilo`;
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** How much of a product is already in the bill, for the bubble on its tile. */
+function inBill(product) {
+  const lines = bill.filter((line) => line.product?.id === product.id);
+  return lines.reduce((count, line) => count + (line.quantity ?? 1), 0);
+}
+
 const priceLabel = (product) =>
   byWeight(product) ? `${pesos(product.price_cents)}/kg` : pesos(product.price_cents);
 
@@ -60,50 +79,97 @@ function button(text, label, onClick) {
   return element;
 }
 
+function shelfTitle() {
+  if (find("#search").value.trim()) return "Resultados";
+  return products.some((p) => p.favorite) ? "Favoritos" : "Productos";
+}
+
+function productTile(product) {
+  const item = document.createElement("li");
+  const low = product.low ? " (por acabarse)" : "";
+  const count = inBill(product);
+  const inBillText = count > 0 ? `, ${count} en la cuenta` : "";
+  const label = `Agregar ${product.name}${low}, ${priceLabel(product)}${inBillText}`;
+  const pick = button("", label, () => pickProduct(product));
+  pick.className = "tile";
+  pick.dataset.focus = `tile-${product.id}`;
+  pick.append(
+    element("span", "tile-name", product.name),
+    element("span", "tile-price", priceLabel(product)),
+  );
+  // Only a mark: this list is public, so it never says how many are left.
+  if (product.low) pick.append(element("span", "badge low", "Por acabarse"));
+  if (count > 0) pick.append(element("span", "tile-count", String(count)));
+  item.append(pick);
+  return item;
+}
+
 function renderProducts() {
   const shown = shownProducts();
   find("#no-match").hidden = shown.length > 0 || products.length === 0;
-  find("#products").replaceChildren(
-    ...shown.map((product) => {
-      const item = document.createElement("li");
-      const name = document.createElement("span");
-      const price = document.createElement("span");
-      // Only a mark: this list is public, so it never says how many are left.
-      name.textContent = product.low ? `⚠ ${product.name}` : product.name;
-      price.textContent = priceLabel(product);
-      price.className = "muted";
-      const low = product.low ? " (por acabarse)" : "";
-      const pick = button("", `Agregar ${product.name}${low}`, () => pickProduct(product));
-      pick.append(name, price);
-      item.append(pick);
-      return item;
-    }),
+  find("#shelf-title").hidden = products.length === 0;
+  find("#shelf-title").textContent = shelfTitle();
+  find("#products").replaceChildren(...shown.map(productTile));
+}
+
+function focusable(control, key) {
+  control.dataset.focus = key;
+  return control;
+}
+
+function lineControls(line) {
+  const controls = element("div", "stepper");
+  if (!line.quantity) {
+    controls.append(button("Quitar", `Quitar ${lineLabel(line)}`, () => removeLine(line)));
+    return controls;
+  }
+  controls.append(
+    focusable(
+      button("−", `Quitar uno de ${line.product.name}`, () => changeQuantity(line, -1)),
+      `less-${line.product.id}`,
+    ),
+    element("span", "stepper-count", String(line.quantity)),
+    focusable(
+      button("+", `Agregar uno de ${line.product.name}`, () => changeQuantity(line, 1)),
+      `more-${line.product.id}`,
+    ),
   );
+  return controls;
+}
+
+function billLine(line) {
+  const item = document.createElement("li");
+  item.append(
+    // A piece line shows its quantity in the stepper: the name alone reads cleaner.
+    element("span", "line-name", line.quantity ? line.product.name : lineLabel(line)),
+    element("span", "line-total", pesos(lineCents(line))),
+    element("span", "line-detail", lineDetail(line)),
+    lineControls(line),
+  );
+  return item;
+}
+
+/** Redrawing replaces the buttons: keep the focus on the same control for keyboard users. */
+function keepFocus(redraw) {
+  const key = document.activeElement?.dataset?.focus;
+  redraw();
+  if (key) document.querySelector(`[data-focus="${key}"]`)?.focus();
 }
 
 function renderBill() {
-  find("#bill").replaceChildren(
-    ...bill.map((line) => {
-      const item = document.createElement("li");
-      const name = document.createElement("span");
-      const total = document.createElement("span");
-      name.textContent = lineLabel(line);
-      total.textContent = pesos(lineCents(line));
-      const label = lineLabel(line);
-      const controls = line.quantity
-        ? [
-            button("−", `Quitar uno de ${line.product.name}`, () => changeQuantity(line, -1)),
-            button("+", `Agregar uno de ${line.product.name}`, () => changeQuantity(line, 1)),
-          ]
-        : [button("×", `Quitar ${label}`, () => removeLine(line))];
-      item.append(name, ...controls, total);
-      return item;
-    }),
-  );
+  keepFocus(drawBill);
+}
+
+function drawBill() {
+  find("#bill").replaceChildren(...bill.map(billLine));
   find("#empty-bill").hidden = bill.length > 0;
+  const items = bill.reduce((count, line) => count + (line.quantity ?? 1), 0);
+  find("#bill-count").textContent =
+    items === 0 ? "" : items === 1 ? "1 producto" : `${items} productos`;
   const sum = bill.reduce((cents, line) => cents + lineCents(line), 0);
   find("#charge").disabled = bill.length === 0;
   find("#charge").textContent = sum > 0 ? `Cobrar ${pesos(sum)}` : "Cobrar";
+  renderProducts();
 }
 
 function addLine(line) {
@@ -133,10 +199,17 @@ function openWeight(product) {
   weighing = product;
   freeForm.hidden = true;
   weightForm.reset();
-  find("#weight-title").textContent = `${product.name} · ${priceLabel(product)}`;
+  find("#weight-title").textContent = product.name;
+  find("#weight-price").textContent = `${pesos(product.price_cents)} el kilo`;
   updateWeightForm();
   weightForm.hidden = false;
-  weightForm.elements.amount.focus();
+  showSheet(weightForm, weightForm.elements.amount);
+}
+
+/** Brings a whole form into view above the pinned "Cobrar", then puts the cursor in it. */
+function showSheet(form, input) {
+  input.focus({ preventScroll: true });
+  form.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function updateWeightForm() {
@@ -204,7 +277,6 @@ async function load() {
   });
   find("#empty-catalog").hidden = products.length > 0;
   find("#add-free").hidden = false;
-  renderProducts();
   renderBill();
   // Without products there is nothing to offer: SALE lets the team type the amount instead.
   if (!isReady && products.length > 0) {
@@ -233,7 +305,7 @@ find("#add-free").addEventListener("click", () => {
   weightForm.hidden = true;
   freeForm.reset();
   freeForm.hidden = false;
-  freeForm.elements.pesos.focus();
+  showSheet(freeForm, freeForm.elements.pesos);
 });
 weightForm.addEventListener("input", updateWeightForm);
 weightForm.addEventListener("submit", (event) => {

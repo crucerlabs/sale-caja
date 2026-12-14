@@ -33,7 +33,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /settings/products/{id}/stock", s.sale.AsMerchant(s.log, s.countStock))
 	mux.HandleFunc("GET /{file}", func(w http.ResponseWriter, r *http.Request) {
 		switch name := r.PathValue("file"); name {
-		case "caja.css", "register.js", "settings.js":
+		case "caja.css", "register.js", "settings.js", "search.svg":
 			http.ServeFileFS(w, r, files, "screens/"+name)
 		default:
 			http.NotFound(w, r)

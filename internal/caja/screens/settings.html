@@ -8,8 +8,20 @@
     <link rel="stylesheet" href="caja.css" />
     <script type="module" src="settings.js"></script>
   </head>
-  <body class="merchant" data-sale-origin="{{.SaleOrigin}}">
-    <form id="product" class="card" hidden>
+  <body class="merchant settings" data-sale-origin="{{.SaleOrigin}}">
+    <header class="page-head">
+      <div>
+        <h2>Tus productos</h2>
+        <p id="summary" class="muted"></p>
+      </div>
+      <button id="new" type="button" hidden>+ Nuevo producto</button>
+    </header>
+
+    <p id="saved" class="saved" role="status" hidden>Guardado.</p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <button id="retry" type="button" hidden>Intentar otra vez</button>
+
+    <form id="product" class="card sheet" hidden>
       <h2 id="form-title">Nuevo producto</h2>
       <label>
         Nombre
@@ -30,32 +42,35 @@
         <span id="low-label">Avísame cuando queden (piezas)</span>
         <input name="low" type="number" min="0" max="1000000000" step="1" placeholder="Opcional" />
       </label>
-      <p id="kind-warning" class="muted" hidden>Al cambiar cómo se vende, se borra lo que contaste.</p>
+      <p id="kind-warning" class="hint" hidden>Al cambiar cómo se vende, se borra lo que contaste.</p>
       <label class="check"><input name="favorite" type="checkbox" />Favorito: sale primero en la caja</label>
-      <button class="primary">Guardar</button>
-      <button id="cancel" type="button" hidden>Cancelar</button>
+      <div class="actions">
+        <button id="cancel" type="button">Cancelar</button>
+        <button class="primary">Guardar</button>
+      </div>
     </form>
-    <form id="stock" class="card" hidden>
-      <h2 id="stock-title"></h2>
+
+    <section id="low-section" class="card running-low" aria-labelledby="low-title" hidden>
+      <h3 id="low-title">Por acabarse</h3>
+      <ul id="low-list" class="low-list" aria-label="Por acabarse"></ul>
+    </section>
+
+    <ul id="catalog" class="catalog" aria-label="Tus productos"></ul>
+    <div id="empty" class="card empty" hidden>
+      <p><strong>Todavía no agregas productos.</strong></p>
+      <p class="muted">Agrega el primero: la caja lo ve al instante.</p>
+    </div>
+
+    <form id="stock" class="stock-form" hidden>
       <label>
         <span id="stock-label"></span>
         <input name="amount" type="number" required />
       </label>
-      <button class="primary">Anotar</button>
-      <button id="stop-counting" type="button" hidden>Ya no contarlo</button>
-      <button id="stock-cancel" type="button">Cancelar</button>
+      <div class="actions">
+        <button id="stock-cancel" type="button">Cancelar</button>
+        <button class="primary">Anotar</button>
+      </div>
+      <button id="stop-counting" class="link" type="button" hidden>Ya no contarlo</button>
     </form>
-    <p id="saved" role="status" hidden>Guardado.</p>
-    <p id="problem" class="problem" role="alert" hidden></p>
-    <button id="retry" type="button" hidden>Intentar otra vez</button>
-    <section id="low-section" class="stack" hidden>
-      <h2>Por acabarse</h2>
-      <ul id="low-list" class="catalog" aria-label="Por acabarse"></ul>
-    </section>
-    <section class="stack">
-      <h2>Tus productos</h2>
-      <ul id="catalog" class="catalog" aria-label="Tus productos"></ul>
-      <p id="empty" class="muted" hidden>Todavía no agregas productos.</p>
-    </section>
   </body>
 </html>

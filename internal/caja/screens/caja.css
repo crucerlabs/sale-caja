@@ -1,40 +1,343 @@
-body.register {
-  padding: 16px;
+/* Caja draws on SALE's tokens (ui/sale.css) and only adds what a till needs. */
+:root {
+  --low-ink: #7a4f00;
+  --bad: #fde7e4;
+  --bad-ink: #a3261b;
+  --good: #e5f4ec;
+  --soft: #f3efeb;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.section-title {
+  margin-bottom: -8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hint {
+  min-height: 1.4em;
+  color: var(--paid);
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}
+
+.badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge.low {
+  background: var(--warning);
+  color: var(--low-ink);
+}
+.badge.bad {
+  background: var(--bad);
+  color: var(--bad-ink);
+}
+.badge.good {
+  background: var(--good);
+  color: var(--paid);
+}
+.badge.quiet {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+/* ---------- The register (SALE Cobros) ---------- */
+
+body.register {
+  padding: 16px 16px 0;
+}
+
+.search input {
+  margin-top: 0;
+  padding-left: 44px;
+  background: #fff url("search.svg") no-repeat 16px center;
+}
+
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
 }
-.products button {
+.tile {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
   width: 100%;
-  min-height: 72px;
+  min-height: 96px;
+  padding: 12px 14px;
+  border-radius: 16px;
   text-align: left;
+  transition: transform 80ms ease;
 }
-.bill li,
-.catalog li {
+.tile:active {
+  transform: scale(0.97);
+}
+.tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+}
+.tile-price {
+  margin-top: auto;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.tile .badge {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.tile-count {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  display: grid;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+}
+
+.add-free {
+  border-style: dashed;
+  border-color: #c9c0ba;
+  color: var(--muted);
+}
+
+.sheet {
+  /* Leaves room for the pinned "Cobrar" when the form scrolls into view. */
+  scroll-margin: 16px 0 120px;
+  border-color: var(--brand);
+  box-shadow: 0 8px 24px rgb(21 17 15 / 8%);
+}
+.sheet-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+}
+.quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  padding: 6px 0;
 }
-.bill li > span:first-child,
-.catalog li > span:first-child {
-  flex: 1;
+.quick button {
+  min-height: 52px;
+  font-size: 18px;
 }
-.bill button {
-  min-width: 44px;
+
+.receipt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
+.bill li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name total"
+    "detail controls";
+  align-items: center;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.bill li:where(:last-child) {
+  border-bottom: 0;
+}
+.line-name {
+  grid-area: name;
+  font-weight: 600;
+}
+.line-total {
+  grid-area: total;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.line-detail {
+  grid-area: detail;
+  color: var(--muted);
+  font-size: 14px;
+}
+.stepper {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stepper button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  border-color: transparent;
+}
+.stepper-count {
+  min-width: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Charging stays in reach however long the bill grows. */
+.checkout {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: auto -16px 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--page);
+}
+.checkout .primary {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The owner's settings (SALE Negocio) ---------- */
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.page-head button {
+  flex: none;
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.saved {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--good);
+  color: var(--paid);
+  font-weight: 600;
+}
+
 .check {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-/* Four buttons do not fit next to a name on a phone: the name takes its own line. */
-.catalog li > span:first-child {
-  flex-basis: 100%;
+
+.running-low {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-color: #f0d58a;
+  background: #fffaeb;
+}
+.running-low h3 {
+  margin: 0;
+  color: var(--low-ink);
+  font-size: 16px;
+}
+.low-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.product-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.row-name {
+  font-weight: 700;
+}
+.star {
+  color: var(--brand);
+}
+.row-price {
+  font-variant-numeric: tabular-nums;
+}
+.row-note {
+  color: var(--bad-ink);
+  font-size: 14px;
+}
+.row-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.row-actions button {
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+}
+.row-actions button:last-child {
+  color: var(--bad-ink);
+}
+
+.stock-form:where(:not([hidden])) {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.link {
+  min-height: 36px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+/* Last, so it beats the display rules above that share its specificity. */
+[hidden] {
+  display: none;
 }

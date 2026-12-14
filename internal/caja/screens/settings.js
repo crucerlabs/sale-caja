@@ -26,12 +26,17 @@ function startEditing(product) {
     product?.low_stock_at == null ? "" : fromStock(product.low_stock_at, byWeight(product));
   updatePriceLabel();
   find("#form-title").textContent = product ? "Cambiar producto" : "Nuevo producto";
-  find("#cancel").hidden = !product;
   find("#saved").hidden = true;
-  if (product) {
-    form.scrollIntoView({ block: "start" });
-    name.focus();
-  }
+  find("#new").hidden = true;
+  form.hidden = false;
+  form.scrollIntoView({ block: "start" });
+  name.focus();
+}
+
+function closeForm() {
+  editing = null;
+  form.hidden = true;
+  find("#new").hidden = false;
 }
 
 function updatePriceLabel() {
@@ -49,7 +54,6 @@ function startStocking(product, action) {
   stocking = { product, action };
   const weighed = byWeight(product);
   const unit = weighed ? "kg" : "piezas";
-  find("#stock-title").textContent = product.name;
   find("#stock-label").textContent =
     action === "receive" ? `¿Cuánto llegó? (${unit})` : `¿Cuánto hay? (${unit})`;
   const { amount } = stockForm.elements;
@@ -64,23 +68,47 @@ function startStocking(product, action) {
       : "";
   find("#stop-counting").hidden = action !== "count" || product.stock == null;
   find("#saved").hidden = true;
+  placeStockForm();
   stockForm.hidden = false;
-  stockForm.scrollIntoView({ block: "start" });
+  stockForm.scrollIntoView({ block: "nearest" });
   amount.focus();
+}
+
+/** The stock form opens right under its product's row, so the owner keeps their place in the list. */
+function placeStockForm() {
+  const row = stocking && find(`#catalog [data-id="${stocking.product.id}"]`);
+  if (row) row.append(stockForm);
+  else stopStocking();
 }
 
 function stopStocking() {
   stocking = null;
   stockForm.hidden = true;
+  document.body.append(stockForm);
 }
 
-/** What is left, or "Revisar" when more was sold than counted: the count is off. */
-function stockLabel(product) {
-  if (product.stock == null) return "";
+/** The badge on each row: what is left, running low, or "Revisar" when more was sold than counted. */
+function stockBadge(product) {
   const weighed = byWeight(product);
-  if (product.stock < 0)
-    return ` · Revisar: se vendieron ${stockText(-product.stock, weighed)} más de lo contado`;
-  return ` · Quedan ${stockText(product.stock, weighed)}`;
+  if (product.stock == null) return ["Sin contar", "quiet"];
+  if (product.stock < 0) return ["Revisar", "bad"];
+  const left = `Quedan ${stockText(product.stock, weighed)}`;
+  return product.low ? [left, "low"] : [left, "good"];
+}
+
+function stockNote(product) {
+  if (product.stock == null || product.stock >= 0) return "";
+  return `Se vendieron ${stockText(-product.stock, byWeight(product))} más de lo contado. Cuéntalo otra vez.`;
+}
+
+const priceText = (product) =>
+  `${pesos(product.price_cents)} ${byWeight(product) ? "el kilo" : "por pieza"}`;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
 function button(text, label, onClick) {
@@ -98,37 +126,56 @@ async function attemptInList(action) {
   if (!find("#problem").hidden) find("#problem").scrollIntoView({ block: "nearest" });
 }
 
+function catalogRow(product) {
+  const item = element("li", "card product-row");
+  item.dataset.id = product.id;
+  const [badgeText, badgeKind] = stockBadge(product);
+  const head = element("div", "row-head");
+  const title = element("span", "row-name", product.name);
+  if (product.favorite) title.prepend(element("span", "star", "★ "));
+  head.append(title, element("span", `badge ${badgeKind}`, badgeText));
+  const actions = element("div", "row-actions");
+  actions.append(
+    button("Recibí", `Recibí ${product.name}`, () => startStocking(product, "receive")),
+    button("Contar", `Contar ${product.name}`, () => startStocking(product, "count")),
+    button("Cambiar", `Cambiar ${product.name}`, () => startEditing(product)),
+    removeButton(product),
+  );
+  item.append(head, element("p", "row-price muted", priceText(product)));
+  const note = stockNote(product);
+  if (note) item.append(element("p", "row-note", note));
+  item.append(actions);
+  return item;
+}
+
+function lowRow(product) {
+  const item = document.createElement("li");
+  const left =
+    product.stock < 0 ? "Revisar" : `Quedan ${stockText(product.stock, byWeight(product))}`;
+  const text = element("span", "", product.name);
+  text.append(element("span", "muted", ` · ${left}`));
+  const receive = button("Recibí", `Recibí ${product.name} (por acabarse)`, () => {
+    startStocking(product, "receive");
+  });
+  item.append(text, receive);
+  return item;
+}
+
 function renderCatalog(products) {
   find("#empty").hidden = products.length > 0;
-  find("#catalog").replaceChildren(
-    ...products.map((product) => {
-      const item = document.createElement("li");
-      const label = document.createElement("span");
-      label.textContent = `${product.favorite ? "★ " : ""}${product.low ? "⚠ " : ""}${product.name} · ${pesos(product.price_cents)}${byWeight(product) ? "/kg" : ""}${stockLabel(product)}`;
-      item.append(
-        label,
-        button("Recibí", `Recibí ${product.name}`, () => startStocking(product, "receive")),
-        button("Contar", `Contar ${product.name}`, () => startStocking(product, "count")),
-        button("Cambiar", `Cambiar ${product.name}`, () => startEditing(product)),
-        removeButton(product),
-      );
-      return item;
-    }),
-  );
+  const counted = products.filter((p) => p.stock != null).length;
+  find("#summary").textContent =
+    products.length === 0
+      ? ""
+      : `${products.length} ${products.length === 1 ? "producto" : "productos"}, ${counted} con existencias`;
+  find("#catalog").replaceChildren(...products.map(catalogRow));
   const running = products.filter((product) => product.low);
   find("#low-section").hidden = running.length === 0;
-  find("#low-list").replaceChildren(
-    ...running.map((product) => {
-      const item = document.createElement("li");
-      const label = document.createElement("span");
-      label.textContent = `${product.name}${stockLabel(product)}`;
-      item.append(
-        label,
-        button("Recibí", `Recibí ${product.name}`, () => startStocking(product, "receive")),
-      );
-      return item;
-    }),
-  );
+  find("#low-list").replaceChildren(...running.map(lowRow));
+  if (stocking) {
+    stocking.product = products.find((p) => p.id === stocking.product.id) ?? stocking.product;
+    placeStockForm();
+  }
 }
 
 /** Removing takes two taps: a slip of the thumb next to "Cambiar" would lose the product. */
@@ -137,7 +184,7 @@ function removeButton(product) {
   let timer;
   const element = button("Quitar", label, () => {
     if (!timer) {
-      element.textContent = "¿Seguro? Toca otra vez";
+      element.textContent = "¿Seguro?";
       element.setAttribute("aria-label", `¿Seguro? Toca otra vez para quitar ${product.name}`);
       timer = setTimeout(() => {
         timer = undefined;
@@ -156,7 +203,7 @@ async function load() {
   find("#retry").hidden = false;
   const { products } = await call("GET", "settings/products");
   renderCatalog(products);
-  form.hidden = false;
+  if (form.hidden) find("#new").hidden = false;
   find("#retry").hidden = true;
 }
 
@@ -173,7 +220,7 @@ async function save() {
   else await call("POST", "settings/products", product);
   // An open stock form for this product would convert with its old unit.
   if (editing && stocking?.product.id === editing.id) stopStocking();
-  startEditing(null);
+  closeForm();
   find("#saved").hidden = false;
   await load();
 }
@@ -194,7 +241,7 @@ async function saveStock(count) {
 async function removeProduct(product) {
   find("#saved").hidden = true;
   await call("DELETE", `settings/products/${product.id}`);
-  if (editing?.id === product.id) startEditing(null);
+  if (editing?.id === product.id) closeForm();
   if (stocking?.product.id === product.id) stopStocking();
   await load();
 }
@@ -204,7 +251,8 @@ form.addEventListener("submit", (event) => {
   attempt(save);
 });
 form.addEventListener("change", updatePriceLabel);
-find("#cancel").addEventListener("click", () => startEditing(null));
+find("#cancel").addEventListener("click", closeForm);
+find("#new").addEventListener("click", () => startEditing(null));
 stockForm.addEventListener("submit", (event) => {
   event.preventDefault();
   attempt(() => saveStock());
