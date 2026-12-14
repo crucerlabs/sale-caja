@@ -15,8 +15,15 @@
         Nombre
         <input name="name" required maxlength="{{.MaxNameLength}}" autocomplete="off" placeholder="Coca 600 ml" />
       </label>
+      <fieldset>
+        <legend>Se vende</legend>
+        <div class="choices">
+          <label><input type="radio" name="kind" value="unit" checked />Por pieza</label>
+          <label><input type="radio" name="kind" value="weight" />Por kilo</label>
+        </div>
+      </fieldset>
       <label>
-        Precio en pesos
+        <span id="price-label">Precio por pieza, en pesos</span>
         <input name="price" type="number" inputmode="decimal" min="0.01" max="{{.MaxPesos}}" step="0.01" required placeholder="0.00" />
       </label>
       <label class="check"><input name="favorite" type="checkbox" />Favorito: sale primero en la caja</label>

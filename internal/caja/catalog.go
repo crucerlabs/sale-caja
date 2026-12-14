@@ -44,12 +44,18 @@ type Product struct {
 	Name       string    `json:"name"`
 	PriceCents int64     `json:"price_cents"`
 	Favorite   bool      `json:"favorite"`
+	Kind       string    `json:"kind"`
 }
+
+const (
+	byUnit   = "unit"
+	byWeight = "weight"
+)
 
 // Products are the ones on sale, favorites first.
 func (s *Service) Products(ctx context.Context, install uuid.UUID) ([]Product, error) {
 	rows, _ := s.db.Query(ctx, `
-		SELECT id, name, price_cents, favorite FROM products
+		SELECT id, name, price_cents, favorite, kind FROM products
 		WHERE install_id = $1 AND active ORDER BY favorite DESC, name`, install)
 	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[Product])
 	if err != nil {
@@ -65,9 +71,9 @@ func (s *Service) AddProduct(ctx context.Context, install uuid.UUID, p Product) 
 	}
 	var id uuid.UUID
 	err = s.db.QueryRow(ctx, `
-		INSERT INTO products (install_id, name, price_cents, favorite)
-		SELECT $1, $2, $3, $4 WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $5
-		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, maxProductCount).Scan(&id)
+		INSERT INTO products (install_id, name, price_cents, favorite, kind)
+		SELECT $1, $2, $3, $4, $5 WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $6
+		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, maxProductCount).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return uuid.Nil, ErrTooMany
 	}
@@ -83,8 +89,8 @@ func (s *Service) UpdateProduct(ctx context.Context, install uuid.UUID, p Produc
 		return err
 	}
 	tag, err := s.db.Exec(ctx, `
-		UPDATE products SET name = $3, price_cents = $4, favorite = $5
-		WHERE id = $1 AND install_id = $2 AND active`, p.ID, install, p.Name, p.PriceCents, p.Favorite)
+		UPDATE products SET name = $3, price_cents = $4, favorite = $5, kind = $6
+		WHERE id = $1 AND install_id = $2 AND active`, p.ID, install, p.Name, p.PriceCents, p.Favorite, p.Kind)
 	if err != nil {
 		return fmt.Errorf("update product: %w", err)
 	}
@@ -108,7 +114,10 @@ func (s *Service) RemoveProduct(ctx context.Context, install, id uuid.UUID) erro
 
 func validProduct(p Product) (Product, error) {
 	p.Name = strings.TrimSpace(p.Name)
-	if p.Name == "" || utf8.RuneCountInString(p.Name) > maxNameLength || p.PriceCents < 1 || p.PriceCents > maxPriceCents {
+	if p.Kind == "" {
+		p.Kind = byUnit
+	}
+	if (p.Kind != byUnit && p.Kind != byWeight) || p.Name == "" || utf8.RuneCountInString(p.Name) > maxNameLength || p.PriceCents < 1 || p.PriceCents > maxPriceCents {
 		return p, ErrInvalidProduct
 	}
 	return p, nil

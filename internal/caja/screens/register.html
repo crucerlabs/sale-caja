@@ -8,7 +8,12 @@
     <link rel="stylesheet" href="caja.css" />
     <script type="module" src="register.js"></script>
   </head>
-  <body class="register" data-sale-origin="{{.SaleOrigin}}" data-max-quantity="{{.MaxQuantity}}">
+  <body
+    class="register"
+    data-sale-origin="{{.SaleOrigin}}"
+    data-max-quantity="{{.MaxQuantity}}"
+    data-max-grams="{{.MaxGrams}}"
+  >
     <h1>Arma la cuenta</h1>
     <label>
       Buscar producto
@@ -17,6 +22,36 @@
     <ul id="products" class="products" aria-label="Productos"></ul>
     <p id="no-match" class="muted" hidden>No hay productos con ese nombre.</p>
     <p id="empty-catalog" class="muted" hidden>Aún no hay productos. Pide al dueño que los agregue en SALE Negocio.</p>
+    <button id="add-free" type="button" hidden>+ Varios</button>
+
+    <form id="weight" class="card" hidden>
+      <h2 id="weight-title"></h2>
+      <fieldset>
+        <legend>¿Cómo lo pide?</legend>
+        <div class="choices">
+          <label><input type="radio" name="by" value="grams" checked />En gramos</label>
+          <label><input type="radio" name="by" value="pesos" />En pesos</label>
+        </div>
+      </fieldset>
+      <label>
+        <span id="weight-label">Gramos</span>
+        <input name="amount" type="number" inputmode="decimal" required />
+      </label>
+      <p id="weight-hint" class="muted" aria-live="polite"></p>
+      <button class="primary">Agregar</button>
+      <button id="weight-cancel" type="button">Cancelar</button>
+    </form>
+
+    <form id="free" class="card" hidden>
+      <h2>Varios</h2>
+      <label>
+        Importe en pesos
+        <input name="pesos" type="number" inputmode="decimal" min="0.01" max="{{.MaxFreePesos}}" step="0.01" required />
+      </label>
+      <button class="primary">Agregar</button>
+      <button id="free-cancel" type="button">Cancelar</button>
+    </form>
+
     <section class="card stack">
       <h2>Cuenta</h2>
       <ul id="bill" class="bill" aria-label="Cuenta"></ul>

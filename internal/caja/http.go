@@ -44,7 +44,9 @@ func (s *Service) showRegister(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	sale.Render(w, s.log, pages, "register.html", s.origins.Team, map[string]any{"MaxQuantity": maxQuantity})
+	sale.Render(w, s.log, pages, "register.html", s.origins.Team, map[string]any{
+		"MaxQuantity": maxQuantity, "MaxGrams": maxGrams, "MaxFreePesos": maxFreeCents / 100,
+	})
 }
 
 // listForTeam is public: the team pass only proposes, so anyone with the install_id can read it.
@@ -70,7 +72,7 @@ func (s *Service) sell(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, ErrCatalogChanged):
 		sale.ReplyError(w, http.StatusConflict, "Cambiaron los productos. Revisa la cuenta y cobra otra vez.")
 	case errors.Is(err, ErrInvalidSale):
-		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("La cuenta pasa del límite: hasta %d productos distintos y %s en total.", maxLines, pesos(maxTotalCents)))
+		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("Revisa la cuenta: hasta %d renglones y %s en total.", maxLines, pesos(maxTotalCents)))
 	default:
 		sale.ReplyProposal(w, s.log, proposal, err)
 	}

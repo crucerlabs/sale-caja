@@ -2,7 +2,7 @@ import { attempt, call, pesos, ready, toCents } from "./ui/sale.js";
 
 const find = (selector) => document.querySelector(selector);
 const form = find("#product");
-const { name, price, favorite } = form.elements;
+const { name, kind, price, favorite } = form.elements;
 /** The product being edited, or null when adding a new one. */
 let editing = null;
 
@@ -11,6 +11,8 @@ function startEditing(product) {
   name.value = product?.name ?? "";
   price.value = product ? (product.price_cents / 100).toFixed(2) : "";
   favorite.checked = product?.favorite ?? false;
+  kind.value = product?.kind ?? "unit";
+  updatePriceLabel();
   find("#form-title").textContent = product ? "Cambiar producto" : "Nuevo producto";
   find("#cancel").hidden = !product;
   find("#saved").hidden = true;
@@ -18,6 +20,11 @@ function startEditing(product) {
     form.scrollIntoView({ block: "start" });
     name.focus();
   }
+}
+
+function updatePriceLabel() {
+  find("#price-label").textContent =
+    kind.value === "weight" ? "Precio por kilo, en pesos" : "Precio por pieza, en pesos";
 }
 
 function button(text, label, onClick) {
@@ -41,7 +48,7 @@ function renderCatalog(products) {
     ...products.map((product) => {
       const item = document.createElement("li");
       const label = document.createElement("span");
-      label.textContent = `${product.favorite ? "★ " : ""}${product.name} · ${pesos(product.price_cents)}`;
+      label.textContent = `${product.favorite ? "★ " : ""}${product.name} · ${pesos(product.price_cents)}${product.kind === "weight" ? "/kg" : ""}`;
       item.append(
         label,
         button("Cambiar", `Cambiar ${product.name}`, () => startEditing(product)),
@@ -87,6 +94,7 @@ async function save() {
     name: name.value,
     price_cents: toCents(price.value),
     favorite: favorite.checked,
+    kind: kind.value,
   };
   if (editing) await call("PUT", `settings/products/${editing.id}`, product);
   else await call("POST", "settings/products", product);
@@ -106,6 +114,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   attempt(save);
 });
+form.addEventListener("change", updatePriceLabel);
 find("#cancel").addEventListener("click", () => startEditing(null));
 find("#retry").addEventListener("click", () => attempt(load));
 
