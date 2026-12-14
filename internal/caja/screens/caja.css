@@ -1,0 +1,35 @@
+body.register {
+  padding: 16px;
+}
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.products button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 72px;
+  text-align: left;
+}
+.bill li,
+.catalog li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+.bill li > span:first-child,
+.catalog li > span:first-child {
+  flex: 1;
+}
+.bill button {
+  min-width: 44px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

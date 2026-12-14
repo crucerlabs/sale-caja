@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caja</title>
+    <link rel="stylesheet" href="ui/sale.css" />
+    <link rel="stylesheet" href="caja.css" />
+    <script type="module" src="register.js"></script>
+  </head>
+  <body class="register" data-sale-origin="{{.SaleOrigin}}" data-max-quantity="{{.MaxQuantity}}">
+    <h1>Arma la cuenta</h1>
+    <label>
+      Buscar producto
+      <input id="search" type="search" autocomplete="off" placeholder="Escribe para ver todos" />
+    </label>
+    <ul id="products" class="products" aria-label="Productos"></ul>
+    <p id="no-match" class="muted" hidden>No hay productos con ese nombre.</p>
+    <p id="empty-catalog" class="muted" hidden>Aún no hay productos. Pide al dueño que los agregue en SALE Negocio.</p>
+    <section class="card stack">
+      <h2>Cuenta</h2>
+      <ul id="bill" class="bill" aria-label="Cuenta"></ul>
+      <p id="empty-bill" class="muted">Toca un producto para agregarlo.</p>
+    </section>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <button id="retry" type="button" hidden>Intentar otra vez</button>
+    <button id="charge" class="primary" type="button" disabled>Cobrar</button>
+  </body>
+</html>

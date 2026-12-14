@@ -35,14 +35,64 @@ export async function pay(page: Page) {
   await expect(page.getByRole("heading", { name: /Ya pagaste/ })).toBeVisible({ timeout: 15_000 });
 }
 
-/** Entra como el dueño del comercio de ejemplo a la configuración del módulo. */
-export async function openMerchantScreen(page: Page, module: string) {
+async function signInAsOwner(page: Page) {
   // Cinco entradas fallidas bloquean la cuenta; las correctas no cuentan.
   const response = await page.request.post("/api/merchant/login", {
     data: { email: "dueno@ejemplo.mx", password: "desarrollo" },
   });
   expect(response.ok()).toBe(true);
-  await waitForModule(page, module);
+}
+
+/** The example QR that offers the module to the team, or "" while SALE hasn't registered it. Needs the owner signed in. */
+async function teamPoint(page: Page, module: string) {
+  const response = await page.request.get("/api/merchant/qrs");
+  if (!response.ok()) return "";
+  const { qrs } = (await response.json()) as { qrs: { id: string; team_modules: string[] }[] };
+  return qrs.find((qr) => qr.team_modules.includes(module))?.id ?? "";
+}
+
+/** A team-only module never links to the QR, so waitForModule would never see it. Returns the QR's id. */
+async function waitForTeamModule(page: Page, module: string) {
+  let point = "";
+  const offersIt = async () => {
+    point = await teamPoint(page, module);
+    return point !== "";
+  };
+  await expect.poll(offersIt, { timeout: 30_000 }).toBe(true);
+  return point;
+}
+
+/** Entra como el dueño del comercio de ejemplo a la configuración del módulo, tenga o no pantalla de cliente. */
+export async function openMerchantScreen(page: Page, module: string) {
+  await signInAsOwner(page);
+  const isRegistered = async () => {
+    const qr = await page.request.get(`/api/q/ejemploqr${module}`);
+    return (qr.ok() && (await qr.json()).module !== "") || (await teamPoint(page, module)) !== "";
+  };
+  await expect.poll(isRegistered, { timeout: 30_000 }).toBe(true);
   await page.goto(`/panel/modulos/${module}`);
   return page.frameLocator("iframe");
+}
+
+/** Entra a SALE Cobros como el comercio de ejemplo y abre el módulo para armar la cuenta. */
+export async function openTeamScreen(page: Page, module: string) {
+  await signInAsOwner(page);
+  const point = await waitForTeamModule(page, module);
+  await page.goto(`/comercio/cobrar/modulo/${module}?qr=${point}`);
+  return page.frameLocator("iframe");
+}
+
+/** Manda a su banco el cobro que armó el equipo y lo acepta en el banco simulado. */
+export async function payAsTeam(page: Page) {
+  counter += 1;
+  const phone = `56${String(Date.now()).slice(-5)}${String(counter).padStart(3, "0")}`;
+  await page.getByLabel("Celular de tu cliente").fill(phone);
+  await page.getByText("Le dije para qué es y aceptó recibir este cobro.").click();
+  await page.getByRole("button", { name: "Mandar a su banco" }).click();
+  await expect(page.getByRole("heading", { name: "Esperando el pago" })).toBeVisible();
+  const response = await page.request.post(`${BOARD}/pagar-push`);
+  expect(response.ok()).toBe(true);
+  await expect(page.getByRole("heading", { name: "Ya te pagaron" })).toBeVisible({
+    timeout: 15_000,
+  });
 }
