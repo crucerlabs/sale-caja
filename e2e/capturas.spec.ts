@@ -1,7 +1,7 @@
 // Takes the README screenshots: `make capturas`, with `make dev` running.
 // It replaces the example store's catalog in your local SALE, so it never runs with `make e2e`.
 import { expect, type Frame, type Page, test } from "@playwright/test";
-import { openMerchantScreen, openTeamScreen } from "./sale";
+import { openMerchantScreen, openTeamScreen, payAsTeam } from "./sale";
 
 test.skip(!process.env.CAPTURAS, "Solo con make capturas");
 
@@ -114,7 +114,31 @@ test("capturas para el README", async ({ browser }) => {
   await settings.getByLabel("¿Cuánto llegó? (piezas)").fill("24");
   await capture(owner, "recibir");
 
+  // Three paid bills for the day report: the one on screen and two more.
+  await register.getByRole("button", { name: "Agregar", exact: true }).click();
+  await register.getByRole("button", { name: /^Cobrar \$/ }).click();
+  await payAsTeam(counter);
+  for (const bill of [
+    ["Leche entera 1 L", "Leche entera 1 L", "Bolillo", "Bolillo", "Bolillo"],
+    ["Coca-Cola 600 ml", "Coca-Cola 600 ml", "Coca-Cola 600 ml"],
+  ]) {
+    const next = await openTeamScreen(counter, "caja");
+    for (const name of bill)
+      await next
+        .getByRole("button", { name: `Agregar ${name}` })
+        .first()
+        .click();
+    await next.getByRole("button", { name: /^Cobrar \$/ }).click();
+    await payAsTeam(counter);
+  }
   await settings.getByRole("button", { name: "Cancelar" }).click();
+  await expect(async () => {
+    await settings.getByRole("button", { name: "Corte del día" }).click();
+    await expect(settings.getByRole("definition").nth(1)).toHaveText("3", { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await capture(owner, "corte");
+
+  await settings.getByRole("button", { name: "Productos" }).click();
   await settings.getByRole("button", { name: "Agregar varios" }).first().click();
   await settings.getByLabel("Precio de Telera").fill("4");
   await settings.getByLabel("Precio de Huevo por kilo").fill("48");

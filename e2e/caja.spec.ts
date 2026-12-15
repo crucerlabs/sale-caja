@@ -202,6 +202,8 @@ test("scanning a barcode adds its product to the bill", async ({ page, browser }
 test("the owner starts a catalog from common products and from a spreadsheet", async ({ page }) => {
   const settings = await openMerchantScreen(page, "caja");
   // The store stays between runs: start without the common product this test picks.
+  // The button shows once the catalog is loaded: only then does counting rows mean anything.
+  await expect(settings.getByRole("button", { name: "+ Nuevo producto" })).toBeVisible();
   const telera = row(settings, "Telera");
   if ((await telera.count()) > 0) {
     await telera.getByRole("button", { name: "Quitar Telera" }).click();
@@ -233,4 +235,33 @@ test("the owner starts a catalog from common products and from a spreadsheet", a
   await expect(settings.getByText("Agregamos 2 productos.")).toBeVisible();
   await expect(row(settings, `Jamón ${run}`).getByText("$180.00 el kilo")).toBeVisible();
   await expect(row(settings, `Pan ${run}`)).toBeVisible();
+});
+
+test("a paid sale shows in today's report", async ({ page, browser }) => {
+  const name = `Corte ${Date.now()}`;
+  const settings = await openMerchantScreen(await (await browser.newContext()).newPage(), "caja");
+  await addProduct(settings, { name, price: "37" });
+
+  const register = await openTeamScreen(page, "caja");
+  await register.getByLabel("Buscar producto").fill(name);
+  await register.getByRole("button", { name: `Agregar ${name}` }).click();
+  await register.getByRole("button", { name: `Agregar uno de ${name}` }).click();
+  await register.getByRole("button", { name: "Cobrar $74.00" }).click();
+  await payAsTeam(page);
+
+  // The payment reaches the module a moment after SALE shows it: each visit to the tab reads again.
+  const best = settings.getByRole("list", { name: "Lo más vendido" });
+  await expect(async () => {
+    await settings.getByRole("button", { name: "Corte del día" }).click();
+    await expect(best.getByRole("listitem").filter({ hasText: name })).toContainText(
+      "2 piezas$74.00",
+      { timeout: 1_000 },
+    );
+  }).toPass({ timeout: 15_000 });
+  await expect(settings.getByRole("heading", { name: "Hoy" })).toBeVisible();
+  await expect(settings.getByRole("button", { name: "Día siguiente" })).toBeDisabled();
+
+  await settings.getByRole("button", { name: "Día anterior" }).click();
+  await expect(settings.getByRole("heading", { name: "Ayer" })).toBeVisible();
+  await expect(best.getByText(name)).toHaveCount(0);
 });

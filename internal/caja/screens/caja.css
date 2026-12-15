@@ -321,7 +321,7 @@ body.register {
   padding: 0 4px;
   font-size: 14px;
 }
-.row-actions button:last-child {
+.row-actions button:where(:last-child) {
   color: var(--bad-ink);
 }
 
@@ -397,6 +397,109 @@ body.register {
   border-radius: 10px;
   background: var(--soft);
   font-size: 0.9em;
+}
+
+/* ---------- The day report ---------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.tabs button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.tabs [aria-current="page"] {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(21 17 15 / 12%);
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.day-head {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  text-align: center;
+}
+.day-head h2 {
+  margin: 0;
+}
+.day-head h2::first-letter {
+  text-transform: uppercase;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+}
+.stat dt {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.stat dd {
+  margin: 0;
+  font-size: 1.2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.top-list,
+.hours {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.top-row:last-child {
+  border-bottom: 0;
+}
+.hour-row {
+  display: grid;
+  grid-template-columns: 3.2em 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.hour-label {
+  color: var(--muted);
+}
+.hour-track {
+  display: block;
+  block-size: 12px;
+}
+.hour-bar {
+  display: block;
+  block-size: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand);
+}
+.hour-amount {
+  font-size: 0.9em;
+  text-align: end;
 }
 
 /* Last, so it beats the display rules above that share its specificity. */

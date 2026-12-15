@@ -7,8 +7,39 @@
     <link rel="stylesheet" href="ui/sale.css" />
     <link rel="stylesheet" href="caja.css" />
     <script type="module" src="settings.js"></script>
+    <script type="module" src="day.js"></script>
   </head>
   <body class="merchant settings" data-sale-origin="{{.SaleOrigin}}">
+    <nav class="tabs" aria-label="Secciones">
+      <button id="tab-products" type="button" aria-current="page">Productos</button>
+      <button id="tab-day" type="button">Corte del día</button>
+    </nav>
+    <p id="problem" class="problem" role="alert" hidden></p>
+
+    <section id="day-view" class="day" aria-labelledby="day-title" hidden>
+      <header class="day-head">
+        <button id="day-prev" type="button" aria-label="Día anterior">‹</button>
+        <h2 id="day-title">Hoy</h2>
+        <button id="day-next" type="button" aria-label="Día siguiente">›</button>
+      </header>
+      <dl class="stats">
+        <div class="card stat"><dt>Vendiste</dt><dd id="day-total"></dd></div>
+        <div class="card stat"><dt>Ventas</dt><dd id="day-count"></dd></div>
+        <div class="card stat"><dt>Promedio</dt><dd id="day-average"></dd></div>
+      </dl>
+      <p id="day-empty" class="card empty muted" hidden>No hubo ventas pagadas este día.</p>
+      <section id="day-top-section" class="card" aria-labelledby="day-top-title">
+        <h3 id="day-top-title">Lo más vendido</h3>
+        <ol id="day-top" class="top-list" aria-label="Lo más vendido"></ol>
+      </section>
+      <section id="day-hours-section" class="card" aria-labelledby="day-hours-title">
+        <h3 id="day-hours-title">Por hora</h3>
+        <ul id="day-hours" class="hours"></ul>
+      </section>
+      <p class="hint">Suma las cuentas pagadas con SALE. Lo que cobras en efectivo no aparece aquí.</p>
+    </section>
+
+    <div id="products-view">
     <header class="page-head">
       <div>
         <h2>Tus productos</h2>
@@ -22,7 +53,6 @@
 
     <p id="saved" class="saved" role="status" hidden>Guardado.</p>
     <p id="imported" class="saved" role="status" hidden></p>
-    <p id="problem" class="problem" role="alert" hidden></p>
     <button id="retry" type="button" hidden>Intentar otra vez</button>
 
     <form id="product" class="card sheet" hidden>
@@ -108,5 +138,6 @@ Queso panela,160,kilo,2.5</pre>
       </div>
       <button id="stop-counting" class="link" type="button" hidden>Ya no contarlo</button>
     </form>
+    </div>
   </body>
 </html>

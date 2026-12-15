@@ -28,6 +28,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("GET /settings/products", s.sale.AsMerchant(s.log, s.listForOwner))
 	mux.HandleFunc("POST /settings/products", s.sale.AsMerchant(s.log, s.addProduct))
+	mux.HandleFunc("GET /settings/day", s.sale.AsMerchant(s.log, s.showDay))
 	mux.HandleFunc("POST /settings/products/import", s.sale.AsMerchant(s.log, s.importList))
 	mux.HandleFunc("POST /settings/products/batch", s.sale.AsMerchant(s.log, s.addMany))
 	mux.HandleFunc("PUT /settings/products/{id}", s.sale.AsMerchant(s.log, s.updateProduct))
@@ -36,7 +37,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /settings/products/{id}/stock", s.sale.AsMerchant(s.log, s.countStock))
 	mux.HandleFunc("GET /{file}", func(w http.ResponseWriter, r *http.Request) {
 		switch name := r.PathValue("file"); name {
-		case "caja.css", "register.js", "settings.js", "starter.js", "common.js", "search.svg":
+		case "caja.css", "register.js", "settings.js", "starter.js", "common.js", "day.js", "search.svg":
 			http.ServeFileFS(w, r, files, "screens/"+name)
 		default:
 			http.NotFound(w, r)
@@ -201,6 +202,18 @@ func catalogProblem(err error) (int, string) {
 		return http.StatusNotFound, notFoundText
 	default:
 		return http.StatusInternalServerError, ""
+	}
+}
+
+func (s *Service) showDay(w http.ResponseWriter, r *http.Request, merchant sale.Merchant) {
+	report, err := s.Day(r.Context(), merchant.InstallID, r.URL.Query().Get("date"))
+	switch {
+	case errors.Is(err, ErrInvalidDate):
+		sale.ReplyError(w, http.StatusBadRequest, "Esa fecha no existe.")
+	case err != nil:
+		s.fail(w, err)
+	default:
+		sale.Reply(w, http.StatusOK, report)
 	}
 }
 

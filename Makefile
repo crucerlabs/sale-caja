@@ -33,7 +33,8 @@ conforme: ## Revisa por red que cumplas el contrato. Necesita make dev corriendo
 e2e: sale ## Paga en un navegador, con el banco simulado
 	cd e2e && pnpm test
 
-capturas: ## Toma las capturas del README en docs/capturas. Necesita make dev y cambia el catálogo de prueba
+capturas: ## Toma las capturas del README en docs/capturas. Necesita make dev; borra el catálogo y las ventas de prueba
+	$(COMPOSE) exec -T postgres psql -q -U modulo -d modulo -c "DELETE FROM sales"
 	cd e2e && CAPTURAS=1 pnpm exec playwright test capturas.spec.ts
 
 audit: ## Vulnerabilidades conocidas en dependencias
