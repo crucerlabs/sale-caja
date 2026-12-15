@@ -1,25 +1,40 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SALE module manifest",
-  "description": "El módulo la publica en <dirección>/sale.module.json. SALE la lee al darlo de alta: un cambio posterior no tiene efecto hasta registrarlo otra vez.",
+  "description": "El módulo la publica en <dirección>/sale.module.json. SALE la lee al registrarlo con su llave: un cambio posterior no tiene efecto hasta que SALE lo apruebe.",
   "type": "object",
-  "required": ["contract", "id", "name", "description", "operator", "events"],
+  "required": ["contract", "id", "name", "description", "events"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "contract": { "const": "1", "description": "Versión mayor del contrato." },
     "id": { "type": "string", "pattern": "^[a-z]{2,20}$", "description": "Identificador único. No cambia ni se reutiliza." },
-    "name": { "type": "string", "minLength": 1, "maxLength": 30, "description": "Nombre que ven el comercio y quien paga." },
-    "description": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Qué hace, dicho al comercio." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 30, "description": "Nombre que ven el comercio y quien paga. No puede repetirse (se compara sin acentos, mayúsculas, espacios ni signos) ni parecer de SALE, de un banco o de un medio de pago. Tampoco lleva direcciones web, correos, teléfonos ni letras de otros alfabetos." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Qué le resuelve al comercio, dicho en una frase: «Tus clientes piden y pagan desde su mesa»." },
     "operator": {
       "type": "object",
-      "description": "Quién responde por el módulo.",
+      "description": "Quién responde por el módulo. Opcional: lo que ve el comercio lo registra SALE con tu llave.",
       "required": ["name", "contact"],
       "additionalProperties": false,
       "properties": {
         "name": { "type": "string", "minLength": 1, "maxLength": 200 },
         "contact": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Correo o página de contacto." }
       }
+    },
+    "icon": { "$ref": "#/$defs/path", "description": "PNG cuadrado, de 128 a 512 px por lado y hasta 256 KB. SALE lo guarda al leer la ficha. Sin él, se usa la inicial del nombre." },
+    "website": { "type": "string", "pattern": "^https://", "maxLength": 200, "description": "Página del módulo, para que el comercio sepa más." },
+    "keywords": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 30 },
+      "description": "Con qué palabras lo buscaría un comercio: «reservas», «mesas», «anticipo»."
+    },
+    "business_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["restaurants", "retail", "beauty", "health", "sports", "education", "services", "events"] },
+      "description": "Para qué giros es: restaurantes y cafés, tiendas, belleza, salud, deporte, clases, servicios, eventos. Sin ninguno, sirve a cualquier negocio."
     },
     "screens": {
       "type": "object",

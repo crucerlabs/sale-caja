@@ -16,6 +16,11 @@ https://ejemplo.mx/propina/?install_id=0198f2a0-…#PASE
 - `install_id` en la dirección **no prueba nada**: cualquiera lo puede cambiar. Úsalo para enseñar lo público y deja que SALE revise el pase.
 - En la pantalla `merchant`, confirma el pase con SALE en **cada** solicitud que lea o cambie algo.
 
+## La marca la pone SALE
+
+SALE escribe el nombre y el ícono de tu módulo arriba del marco ("Pides con…", "Módulo de…") y los repite en el comprobante, en el correo y en las ventas del comercio. No los pongas otra vez arriba de tu pantalla.
+El ícono se ve desde 20 px, con esquinas redondeadas: que llene el cuadro y no lleve texto.
+
 ## Mensajes
 
 La pantalla le habla a SALE con `parent.postMessage(mensaje, ORIGEN_DE_SALE)`. Nunca uses `"*"`.

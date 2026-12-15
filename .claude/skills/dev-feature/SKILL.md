@@ -91,7 +91,7 @@ Don't push or open a PR. Report:
 - The branch, and how to review it all: `git log main..` and `git diff main...`.
 - What changed and the result of each command in step 4.
 - Anything uncommitted, and why.
-- What SALE will have to review: new `stores`, `external_services`, `payer_purpose` or `all_payments`. SALE reads the manifest when it registers the module, so a later change takes effect only after registering it again.
+- What SALE will have to review: new `stores`, `external_services`, `payer_purpose` or `all_payments`. SALE keeps the manifest it approved: a change applies only after SALE approves it. Tell the user to ask SALE, to keep old routes working until then, and that each merchant must accept new `all_payments` or `payer_purpose`. The `id` never changes.
 - If commands, screens, tables or services changed, or you learned something worth remembering, suggest [dev-sync-skills](../dev-sync-skills/SKILL.md).
 
 ## Mode B: small feature without a spec

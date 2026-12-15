@@ -22,8 +22,14 @@ body {
     16px / 1.4 system-ui,
     sans-serif;
 }
+/* El marco mide de 320 a 1440 px: textos y campos no se estiran. Con .full, la pantalla usa todo el ancho. */
+body:where(:not(.full)) {
+  max-width: 480px;
+  margin-inline: auto;
+}
 /* SALE Negocio pega el marco a la orilla: la pantalla merchant pone su propio margen. */
 body.merchant {
+  margin-left: 0;
   padding: 16px 20px;
 }
 h1,
@@ -63,6 +69,13 @@ fieldset {
   flex-direction: column;
   gap: 12px;
 }
+/* Una lista en las columnas que quepan; en celular, una. */
+.columns:where(:not([hidden])) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  align-content: start;
+  column-gap: 32px;
+}
 label,
 legend {
   font-weight: 600;
@@ -97,9 +110,22 @@ button.primary {
   background: var(--brand);
   color: #fff;
 }
+/* En un teléfono girado el botón principal quedaría abajo, fuera de la vista. */
+@media (orientation: landscape) and (min-width: 480px) {
+  button.primary {
+    position: sticky;
+    bottom: 0;
+  }
+}
 button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+/* Opaco: si se queda a la vista, lo de abajo no se ve a través. */
+button.primary:disabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--brand) 45%, var(--page));
+  opacity: 1;
 }
 :is(button, input):focus-visible {
   outline: 2px solid var(--brand);
@@ -123,6 +149,7 @@ button:disabled {
   border-radius: 12px;
   background: #fff;
   font-size: 16px;
+  text-align: center;
 }
 .choices input {
   position: absolute;
@@ -136,7 +163,9 @@ button:disabled {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
+/* El margen es lo que tapa el botón principal cuando se queda a la vista. */
 .problem {
+  scroll-margin-bottom: 70px;
   padding: 12px 16px;
   border-radius: 12px;
   background: var(--warning);

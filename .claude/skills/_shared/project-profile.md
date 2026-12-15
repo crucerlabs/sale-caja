@@ -7,7 +7,7 @@ Last synced: 2026-12-13 (plantilla inicial)
 ## 1. Estructura
 
 Un solo repositorio. `scratch/` guarda planes y notas, fuera de Git. Guía general: `CLAUDE.md`.
-`kit/` viene de la plantilla oficial y **no se edita**: `make kit` lo reemplaza.
+`kit/` y las skills que lista `SKILLS` en el `Makefile` vienen de la plantilla oficial y **no se editan**: `make kit` y la acción diaria los reemplazan.
 
 ## 2. Tecnología
 
@@ -41,7 +41,8 @@ Sin formato fijo.
 
 ## 7. Ambientes
 
-Solo local. Para depurar: el tablero `http://localhost:8780` enseña los eventos entregados, y `make logs` lo que dice SALE.
+- **Local:** `make dev`. Para depurar: el tablero `http://localhost:8780` enseña los eventos entregados, y `make logs` lo que dice SALE. Ahí el módulo sale verificado y hecho por SALE.
+- **Producción:** donde la persona lo publique (`Dockerfile`, https, PostgreSQL 18+), con las variables de `dev/env.sh` y los valores que da SALE. Se registra una sola vez con `make registro`; después, cada cambio de ficha lo aprueba SALE (`kit/contract/README.md`, "Cambiar la ficha").
 
 ## 8. Fronteras de confianza
 
@@ -93,6 +94,7 @@ Revisa las filas que toque tu cambio mientras escribes el código, y agrega aqu�
 | Meter texto con `innerHTML` | `textContent`, o la plantilla de Go, que escapa sola |
 | Doble toque que repite la acción | `attempt` de `sale.js` bloquea la pantalla mientras dura |
 | Error sin salida | Di qué pasó y deja intentarlo otra vez |
+| Probarla solo en celular | El marco mide de 320 a 1440 px, y es bajo si giran el teléfono: `expectFits` en `e2e/`, y mírala |
 | Mandar `sale:ready` sin nada que ofrecer | Sin él, SALE deja escribir el monto |
 
 ### 5. Datos y secretos
@@ -110,6 +112,14 @@ Revisa las filas que toque tu cambio mientras escribes el código, y agrega aqu�
 |---|---|
 | Probar el contrato solo contra un doble tuyo | `make conforme` y `make e2e` usan SALE de verdad |
 | Una prueba que sigue verde si quitas el cambio | Quítalo y compruébalo, sobre todo en permisos |
+
+### 7. Ficha y registro
+
+| Falla | Lo correcto |
+|---|---|
+| Mover o quitar una ruta de `screens` o `events` al cambiar la ficha | SALE usa la ficha aprobada: deja las dos rutas hasta que apruebe la nueva |
+| Cambiar el `id` de un módulo ya registrado | El `id` no cambia: otro `id` es otro módulo, con otra llave |
+| Pedirle la llave o el secreto a la persona en el chat | Ella escribe la llave en `make registro` y pone el secreto en su servidor |
 
 ## 10. Pantallas
 

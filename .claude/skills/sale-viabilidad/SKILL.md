@@ -19,7 +19,7 @@ Y después, solo lo que aplique:
 
 - **Veredicto:** se puede · se puede con cambios · no se puede. Si algo no se puede, propón lo más parecido que sí.
 - **Qué tendría:** pantallas (cliente, equipo, dueño), eventos y datos que guardaría.
-- **Qué pasa por revisión de SALE:** `all_payments`, `payer_purpose` y `external_services`.
+- **Qué pasa por revisión de SALE:** `all_payments`, `payer_purpose` y `external_services`. Todo módulo entra "No verificado": lo ven el negocio de quien lo hace y los que SALE asigne. Cada cambio de ficha lo aprueba SALE, y lo que pida de más lo acepta cada comercio. El nombre no puede parecer de un banco, de un medio de pago ni de SALE.
 - **Qué falta en SALE:** si la idea depende de algo que no existe, dilo. No lo simules ni le busques la vuelta.
 
 5. Si la persona quiere seguir, continúa con **dev-spec** y pásale esta tabla tal cual.

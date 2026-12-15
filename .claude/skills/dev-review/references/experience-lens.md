@@ -20,7 +20,8 @@ Walk every changed screen and file. Mark each `ok: <why>`, `n/a`, or a candidate
 | Feedback | saving or proposing shows nothing, or succeeds silently (Propina says "Guardado.") |
 | Amount | the total isn't visible before going on, or what the screen shows differs from what SALE will charge |
 | Steps | the payer types or chooses something the module already knows |
-| Touch and phone | a target under ~44px, something that needs hover, sideways scroll at phone width, the wrong keyboard for a number |
+| Touch and phone | a target under ~44px, something that needs hover, the wrong keyboard for a number |
+| Frame size | from 320 to 1440px wide, or in a short frame (rotated phone), something is cut or scrolls sideways, fields stretch, or the main button is out of reach |
 | Accessibility | an input without a label, an error without `role="alert"`, meaning given only by colour |
 | Words | not Mexican Spanish de tú, long, technical, or a different name for the same thing |
 | Look | own styles where `sale.css` already has the piece |

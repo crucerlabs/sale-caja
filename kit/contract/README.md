@@ -24,12 +24,41 @@ Un módulo es un programa aparte que se conecta a SALE **solo por red**, en el l
 ## Firma
 
 Todo lo que viaja entre servidores va firmado con [Standard Webhooks](https://www.standardwebhooks.com), en los dos sentidos y con el mismo secreto. Hay librerías oficiales para casi cualquier lenguaje.
-El secreto lo da SALE al dar de alta el módulo. Nunca va en el código, en la pantalla ni en los logs.
+El secreto lo da SALE al registrar el módulo, una sola vez. Nunca va en el código, en la pantalla ni en los logs.
 
 ## La ficha
 
 `sale.module.json` dice cómo se llama el módulo, qué pantallas tiene, qué recibe y quién responde por él. El módulo la publica en `<dirección>/sale.module.json`.
 Las rutas son relativas a esa dirección: con `https://ejemplo.mx/propina` y `"customer": "/"`, la pantalla es `https://ejemplo.mx/propina/`.
+
+Ahí también le ayudas al comercio a encontrarte: una descripción que diga **qué le resuelves**, palabras clave, los giros para los que sirve, un ícono y tu página.
+Quién hizo el módulo no lo dices tú: lo registra SALE, y es lo que ve el comercio.
+
+**Qué ve el comercio** en la ficha del módulo: nombre, ícono, descripción, quién lo hizo, tu página, giros, dónde lo va a usar (según tus pantallas) qué recibe ("Se entera de todos tus pagos" o "Reconoce a quien te paga para {payer_purpose}") y, con `is_paid`, "Gratis por ahora". Lo busca por nombre, descripción, creador, `keywords` y giros; las `keywords` no se enseñan. `stores`, `external_services` y `operator` solo los lee SALE al revisarlo.
+
+**Cuándo SALE rechaza la ficha:** si no contesta 200 en 10 segundos sin redirigir (tampoco de http a https ni a `www`), si pesa más de 64 KB, si trae campos que no están en el [esquema](schemas/manifest.schema.json) o textos con espacios al inicio o al final, o si tu dirección no está en internet con https. El ícono es PNG y SALE lo vuelve a codificar.
+
+## Registrarlo
+
+1. Pídele una **llave** a SALE en [sale@crucerlabs.com](mailto:sale@crucerlabs.com). Sirve para un módulo, una vez, y vence a los 30 días. Ahí mismo se piden las aprobaciones, una dirección o un secreto nuevo. Nunca mandes una llave ni un secreto por correo.
+2. Con tu módulo ya publicado, mándala a [`POST /modules/v1/registrations`](openapi.yaml) con tu dirección. SALE lee tu ficha y tu ícono, y te contesta el **secreto** una sola vez.
+3. Queda como **No verificado**: lo ven tu negocio y los que SALE le asigne a tu cuenta de creador. Al verificarlo lo ven todos.
+
+Necesitas tu propio negocio en SALE para probarlo de verdad: díselo al pedir la llave. Si SALE quita un negocio de tu lista, se le apaga y deja de mandarte sus eventos.
+
+## Cambiar la ficha
+
+SALE usa la ficha que aprobó, no la que publiques después. Si cambias el nombre, el ícono, las pantallas, los eventos o lo que pides, pídele que lo apruebe:
+
+- Mientras tanto, **no quites ni muevas rutas** de `screens` o `events`: deja funcionando las viejas y las nuevas.
+- Desde que pidas la aprobación hasta que SALE la aplique, no vuelvas a publicar la ficha ni el ícono: si cambia un solo byte, se rechaza y hay que pedirla otra vez.
+- Lo que pidas de más (`all_payments` o un `payer_purpose` distinto) lo acepta cada comercio por su cuenta.
+- El `id` no cambia nunca: otro `id` es otro módulo, con otra llave.
+- Si cambias de dirección o se filtra tu secreto, pídeselo a SALE: lo cambia sin registrar otra vez. El secreto nuevo vale en cuanto SALE lo aplica, así que cámbialo de inmediato en tu servidor; los eventos que fallen mientras tanto se reintentan.
+
+## Pausado por SALE
+
+SALE puede pausar un módulo. Mientras tanto, sus pantallas no se abren, SALE contesta 403 `module_suspended` y los eventos esperan: llegan cuando lo reanuda. El comercio lo sigue viendo, opaco, como "Pausado por SALE", y puede apagarlo.
 
 ## Dinero
 

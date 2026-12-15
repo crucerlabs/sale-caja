@@ -51,6 +51,7 @@ export async function attempt(action) {
   } catch (error) {
     problem.textContent = error.message;
     problem.hidden = false;
+    problem.scrollIntoView({ block: "nearest" });
   }
   document.body.inert = false;
 }

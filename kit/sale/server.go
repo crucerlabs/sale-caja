@@ -44,6 +44,14 @@ func Manifest(content []byte) http.HandlerFunc {
 	}
 }
 
+// Icon publica el ícono que nombra la ficha. SALE lo copia al registrar el módulo.
+func Icon(png []byte) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(png)
+	}
+}
+
 // Serve atiende hasta que ctx termina, y deja acabar lo que esté en curso.
 func Serve(ctx context.Context, addr string, handler http.Handler) error {
 	srv := &http.Server{

@@ -42,7 +42,7 @@ A rule applied to one path and forgotten in its twin. List every place that read
 - Negative quantities, zero and overflow change the total. Check each line, not only the sum.
 - SALE rejects a concept over 40 characters. One built from product names needs a limit that counts characters, not bytes: `ñ` is two bytes.
 - `percents.split(",").map(Number)` and its kind turn empty text into `0` and letters into `null` once in JSON. The server validates again.
-- The manifest has its own limits (`name` 30, `description` 200, `payer_purpose` 40): `kit/contract/schemas/manifest.schema.json`.
+- The manifest has its own limits (`name` 30, `description` 200, `payer_purpose` 40, `keywords` up to 10 of 30 without repeats, `website` https, `icon` square PNG of 128 to 512 px and up to 256 KB): `kit/contract/schemas/manifest.schema.json`.
 
 ## 5. Outside services
 

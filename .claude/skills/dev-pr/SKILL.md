@@ -44,7 +44,7 @@ In the language of the repository's earlier PRs; with none, the user's.
 - **<Capability or fix>**: what it does now.
 
 ## SALE reviews this
-- <Only if the manifest changed: new stores, external_services, payer_purpose, all_payments, screens or id.>
+- <Only if sale.module.json or icon.png changed: what changed. SALE approves it before it applies; `id` never changes.>
 
 ## How to try it
 - <what the person does> → <what should happen>

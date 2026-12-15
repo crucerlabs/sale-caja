@@ -8,7 +8,7 @@ Antes de construir, parte la idea en necesidades y busca cada una aquí. **Lo qu
 | Que el equipo arme la cuenta en SALE Cobros | Sí | Pantalla `team` y una propuesta |
 | Que el dueño lo configure | Sí | Pantalla `merchant` |
 | Saber que se pagó lo que propuso | Sí | Evento `payment.paid` |
-| Saber de todos los pagos del comercio | Sí, con revisión | `events.all_payments`. El comercio lo ve al encenderlo |
+| Saber de todos los pagos del comercio | Sí, con revisión | `events.all_payments`. El comercio lo acepta al encenderlo, o después si lo pides más tarde |
 | Reconocer a quien regresa | Sí, si acepta | `payer_purpose`. Recibe un código distinto en cada comercio, nunca su celular |
 | Guardar sus propios datos | Sí | En su base, separados por `install_id` |
 | Llamar a servicios ajenos | Sí, con revisión | Solo desde su servidor, declarados en `external_services` |
@@ -22,6 +22,8 @@ Antes de construir, parte la idea en necesidades y busca cada una aquí. **Lo qu
 | Ver datos de otro módulo o de otro comercio | No | |
 | Cargar en su pantalla recursos de otros sitios | No | Letras, imágenes y scripts van en el propio módulo |
 | Crear un cobro para un pedido que nace en otro sitio, como una tienda en línea | Todavía no | Está previsto como `POST /modules/v1/{module}/links` |
+| Cobrarle una cuota al comercio por usar el módulo | Todavía no | Con `"is_paid": true` el comercio lo ve como "Gratis por ahora" |
+| Que todos los comercios lo vean | Al verificarlo | Entra "No verificado": solo lo ven los negocios que SALE asigna a quien lo hizo |
 
 ## Límites
 

@@ -5,7 +5,7 @@ ENV := . dev/env.sh &&
 PLANTILLA := https://github.com/sale-mx/sale-modulo
 SKILLS := sale-viabilidad dev-spec dev-feature dev-review dev-debug dev-pr dev-address-pr-feedback dev-sync-skills
 
-.PHONY: dev sale run check test e2e conforme audit capturas logs kit contrato stop
+.PHONY: dev sale run check test e2e conforme audit capturas registro alta logs kit contrato stop
 
 dev: sale run ## Levanta todo. Tablero: http://localhost:8780
 
@@ -40,6 +40,16 @@ capturas: ## Toma las capturas del README en docs/capturas. Necesita make dev; b
 audit: ## Vulnerabilidades conocidas en dependencias
 	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 	cd e2e && pnpm audit
+
+registro: ## Registra tu módulo publicado: make registro SALE=<dirección de SALE> DIRECCION=<la de tu módulo>
+	@test -n "$(SALE)" -a -n "$(DIRECCION)" || { echo "Uso: make registro SALE=https://… DIRECCION=https://tu-modulo.mx"; exit 1; }
+	@read -rsp "Llave que te dio SALE: " llave && echo && \
+		curl -sS --fail-with-body --json "{\"key\":\"$$llave\",\"address\":\"$(DIRECCION)\"}" "$(SALE)/modules/v1/registrations" && echo && \
+		echo "Guarda el secreto en tu servidor como SALE_MODULE_SECRET: no se vuelve a ver."
+
+alta: # Nombre anterior de registro; se quitará
+	@echo "make alta ahora se llama make registro." >&2
+	@$(MAKE) --no-print-directory registro
 
 kit: ## Trae la última versión de kit/ y de sus skills. Lo tuyo no se toca
 	git fetch --quiet --depth 1 $(PLANTILLA) main
