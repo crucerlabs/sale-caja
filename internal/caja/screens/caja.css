@@ -557,10 +557,40 @@ body.register {
   flex-direction: column;
   gap: 16px;
 }
-/* A computer gives the owner room: products spread into columns, the rest keeps a readable width. */
-body.settings > :not(#products-view),
-#products-view > :not(.catalog) {
-  max-width: 720px;
+/* A computer gives the owner room: every tab uses the same width, split into columns where it helps.
+   Only forms and the period picker keep a readable width. */
+body.settings {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+#product,
+#starter,
+.periods {
+  max-width: 640px;
+}
+.low-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 4px 32px;
+}
+@media (min-width: 900px) {
+  body.settings .day:where(:not([hidden])),
+  body.settings .insights:where(:not([hidden])) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .day > *,
+  .insights > * {
+    grid-column: 1 / -1;
+  }
+  #day-top-section,
+  #day-hours-section,
+  #in-heat-section,
+  #in-runout-section {
+    grid-column: auto;
+  }
 }
 
 /* ---------- Insights ---------- */
