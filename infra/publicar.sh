@@ -6,6 +6,8 @@
 #   infra/publicar.sh secreto   store the secret SALE answered to make registro, and restart
 # Needs gcloud (signed in with `gcloud auth login`), Docker and infra/produccion.env.
 set -euo pipefail
+# Git Bash on Windows rewrites arguments like /server into Windows paths before gcloud sees them.
+export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 
 [ -f infra/produccion.env ] || { echo "Falta infra/produccion.env: copia infra/produccion.env.example y llénalo." >&2; exit 1; }
