@@ -27,7 +27,7 @@ Lo que se puede y lo que no está en `kit/contract/capabilities.md`. Lo que la l
 
 ## Cómo arrancar un módulo nuevo
 
-1. **Crea el repositorio desde la plantilla**, no desde Caja: `gh repo create <tu-usuario>/sale-<id> --public --template sale-mx/sale-modulo --clone`. Así trae el kit y las skills al día.
+1. **Crea el repositorio desde la plantilla**, no desde Caja: `gh repo create <tu-usuario-u-organización>/sale-<id> --public --template sale-mx/sale-modulo --clone`. Así trae el kit y las skills al día.
 2. **Lee la plantilla completa** (README, CLAUDE.md, `kit/contract/`, las skills) y luego este repositorio: Caja enseña cómo se ve cada pieza ya terminada.
 3. **`sale-viabilidad`** con la idea. Confírmala contra `capabilities.md` y `legal.md`.
 4. **`dev-spec`**: plan por hitos que se prueban solos. Mira [planes/caja.md](planes/caja.md) y [planes/analisis.md](planes/analisis.md) para el nivel de detalle esperado.

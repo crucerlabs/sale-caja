@@ -5,7 +5,7 @@
   "name": "Caja",
   "description": "Quien atiende arma la cuenta tocando o escaneando tus productos, por pieza o por peso, y cobra con SALE. Lleva tus existencias, te avisa qué se acaba y te da el corte del día.",
   "icon": "/icon.png",
-  "website": "https://github.com/Cantuuuu/sale-caja",
+  "website": "https://github.com/crucerlabs/sale-caja",
   "keywords": [
     "caja",
     "punto de venta",
