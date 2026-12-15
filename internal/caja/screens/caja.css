@@ -636,6 +636,40 @@ body.settings > :not(#products-view),
   font-size: 13px;
 }
 
+.heat {
+  display: grid;
+  grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.heat-day {
+  color: var(--muted);
+  text-align: center;
+  text-transform: capitalize;
+}
+.heat-hour {
+  padding-inline-end: 6px;
+  color: var(--muted);
+  line-height: 36px;
+  text-align: end;
+  white-space: nowrap;
+}
+.heat-cell {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--line);
+}
+span.heat-cell {
+  opacity: 0.35;
+}
+.heat-cell[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
 /* Last, so it beats the display rules above that share its specificity. */
 [hidden] {
   display: none;

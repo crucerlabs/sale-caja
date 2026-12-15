@@ -242,13 +242,14 @@ test("the owner starts a catalog from common products and from a spreadsheet", a
 test("a paid sale shows in today's report", async ({ page, browser }) => {
   const name = `Corte ${Date.now()}`;
   const settings = await openMerchantScreen(await (await browser.newContext()).newPage(), "caja");
-  await addProduct(settings, { name, price: "37" });
+  // Every run sells today on the same store: a price this high keeps it among the top ten.
+  await addProduct(settings, { name, price: "990" });
 
   const register = await openTeamScreen(page, "caja");
   await register.getByLabel("Buscar producto").fill(name);
   await register.getByRole("button", { name: `Agregar ${name}` }).click();
   await register.getByRole("button", { name: `Agregar uno de ${name}` }).click();
-  await register.getByRole("button", { name: "Cobrar $74.00" }).click();
+  await register.getByRole("button", { name: "Cobrar $1,980.00" }).click();
   await payAsTeam(page);
 
   // The payment reaches the module a moment after SALE shows it: each visit to the tab reads again.
@@ -256,7 +257,7 @@ test("a paid sale shows in today's report", async ({ page, browser }) => {
   await expect(async () => {
     await settings.getByRole("button", { name: "Corte del día" }).click();
     await expect(best.getByRole("listitem").filter({ hasText: name })).toContainText(
-      "2 piezas$74.00",
+      "2 piezas$1,980.00",
       { timeout: 1_000 },
     );
   }).toPass({ timeout: 15_000 });
@@ -304,12 +305,23 @@ test("a paid sale adds to the insights, with its profit", async ({ page, browser
     expect(await cents()).toBe(before + 3400);
   }).toPass({ timeout: 15_000 });
   await expect(settings.getByText(/^Tu mejor día: /)).toBeVisible();
+  // The sale just paid lights its weekday and hour: touching it says what it sold.
+  await expect(
+    settings.getByText(/^Lo más fuerte: los \S+ de \d+ [ap]m a \d+ [ap]m, \$/),
+  ).toBeVisible();
+  const heat = settings.getByRole("group", { name: "Ventas por día de la semana y hora" });
+  await heat.getByRole("button").first().click();
+  await expect(heat.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
   // Today is the last bar: touching it says what it sold.
-  await settings.getByRole("group", { name: "Ventas por día" }).getByRole("button").last().click();
-  await expect(settings.getByText(/: \$[\d,.]+, \d+ ventas?$/)).toBeVisible();
+  await settings
+    .getByRole("group", { name: "Ventas por día", exact: true })
+    .getByRole("button")
+    .last()
+    .click();
+  await expect(settings.locator("#in-trend-detail")).toHaveText(/: \$[\d,.]+, \d+ ventas?$/);
   await settings.getByRole("button", { name: "30 días" }).click();
   await expect(
-    settings.getByRole("group", { name: "Ventas por día" }).getByRole("button"),
+    settings.getByRole("group", { name: "Ventas por día", exact: true }).getByRole("button"),
   ).toHaveCount(30);
   // A season is too long to touch day by day: it goes by week, the last one ending today.
   await settings.getByRole("button", { name: "90 días" }).click();

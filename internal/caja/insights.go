@@ -23,6 +23,8 @@ type Insights struct {
 	Current  Totals     `json:"current"`
 	Previous Totals     `json:"previous"`
 	Daily    []DaySales `json:"daily"`
+	// Heat has only the weekday and hour pairs that sold, Monday 1 to Sunday 7.
+	Heat []WeekHourSales `json:"heat"`
 }
 
 // Totals counts paid bills by what each one added up to. Profit counts only lines that had a cost,
@@ -33,6 +35,14 @@ type Totals struct {
 	AverageCents int64 `json:"average_cents"`
 	ProfitCents  int64 `json:"profit_cents"`
 	CostedCents  int64 `json:"costed_cents"`
+}
+
+// WeekHourSales is one hour of one weekday, added up over the period.
+type WeekHourSales struct {
+	Weekday    int   `json:"weekday"`
+	Hour       int   `json:"hour"`
+	Sales      int64 `json:"sales"`
+	TotalCents int64 `json:"total_cents"`
 }
 
 type DaySales struct {
@@ -81,6 +91,9 @@ func (s *Service) Insights(ctx context.Context, install uuid.UUID, days int) (In
 	if report.Daily, err = s.daily(ctx, install, from, to); err != nil {
 		return Insights{}, err
 	}
+	if report.Heat, err = s.heat(ctx, install, from, to); err != nil {
+		return Insights{}, err
+	}
 	return report, nil
 }
 
@@ -117,4 +130,18 @@ func (s *Service) daily(ctx context.Context, install uuid.UUID, from, to string)
 		return nil, fmt.Errorf("read the days: %w", err)
 	}
 	return days, nil
+}
+
+func (s *Service) heat(ctx context.Context, install uuid.UUID, from, to string) ([]WeekHourSales, error) {
+	rows, _ := s.db.Query(ctx, `
+		WITH paid AS (`+paidBetween+`),
+		local AS (SELECT paid_at AT TIME ZONE '`+storeTime+`' AS at, total_cents FROM paid)
+		SELECT extract(isodow FROM at)::int AS weekday, extract(hour FROM at)::int AS hour,
+			count(*) AS sales, sum(total_cents)::bigint AS total_cents
+		FROM local GROUP BY 1, 2 ORDER BY 1, 2`, install, from, to)
+	hours, err := pgx.CollectRows(rows, pgx.RowToStructByName[WeekHourSales])
+	if err != nil {
+		return nil, fmt.Errorf("read the hours: %w", err)
+	}
+	return hours, nil
 }

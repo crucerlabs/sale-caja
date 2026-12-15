@@ -89,3 +89,34 @@ func TestInsightsAreOnlyForTheOwner(t *testing.T) {
 		t.Errorf("without the owner's pass: %d", w.Code)
 	}
 }
+
+func TestInsightsShowTheStrongDaysAndHours(t *testing.T) {
+	m := newModule(t)
+	install := uuid.New()
+	coca := m.addProduct(t, install, `{"name":"Coca","price_cents":2200}`)
+	receiver := m.receiver(t)
+	cocas := `[{"product_id":"` + coca.String() + `","quantity":1}]`
+	weekday := func(days int) int {
+		date, _ := time.Parse(time.DateOnly, m.daysAgo(t, days))
+		return (int(date.Weekday())+6)%7 + 1 // Monday is 1, Sunday 7
+	}
+
+	// Two sales in the same hour of the same weekday add up; 23:59 in Mexico is still that day.
+	m.paidAt(t, receiver, m.sell(t, install, cocas), m.daysAgo(t, 2)+" 19:05")
+	m.paidAt(t, receiver, m.sell(t, install, cocas), m.daysAgo(t, 2)+" 19:55")
+	m.paidAt(t, receiver, m.sell(t, install, cocas), m.daysAgo(t, 3)+" 23:59")
+	m.paidAt(t, receiver, m.sell(t, install, cocas), m.daysAgo(t, 10)+" 08:00") // the week before
+
+	m.core.SignIn(&sale.Merchant{InstallID: install})
+	heat := m.insights(t, "").Heat
+	want := []caja.WeekHourSales{
+		{Weekday: weekday(2), Hour: 19, Sales: 2, TotalCents: 4400},
+		{Weekday: weekday(3), Hour: 23, Sales: 1, TotalCents: 2200},
+	}
+	if weekday(3) < weekday(2) {
+		want[0], want[1] = want[1], want[0]
+	}
+	if len(heat) != 2 || heat[0] != want[0] || heat[1] != want[1] {
+		t.Errorf("heat = %+v, want %+v", heat, want)
+	}
+}

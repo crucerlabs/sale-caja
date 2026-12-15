@@ -110,12 +110,63 @@ function renderTrend(daily) {
   find("#in-trend-last").textContent = "Hoy";
 }
 
+const weekdays = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+const plural = (weekday) => (weekday.endsWith("s") ? weekday : `${weekday}s`);
+const clock = (hour) => `${hour % 12 || 12} ${hour % 24 < 12 ? "am" : "pm"}`;
+const hourText = (hour) => `de ${clock(hour)} a ${clock(hour + 1)}`;
+const cellLabel = (cell) =>
+  `${weekdays[cell.weekday - 1]} ${hourText(cell.hour)}: ${pesos(cell.total_cents)}, ${salesText(cell.sales)}`;
+
+function strongestText(heat) {
+  const best = heat.reduce((top, cell) => (cell.total_cents > top.total_cents ? cell : top));
+  return `Lo más fuerte: los ${plural(weekdays[best.weekday - 1])} ${hourText(best.hour)}, ${pesos(best.total_cents)} en ${salesText(best.sales)}`;
+}
+
+/** A week across and the hours that sold down, from the first to the last, so it fits a phone. */
+function renderHeat(heat) {
+  const detail = find("#in-heat-detail");
+  detail.textContent = strongestText(heat);
+  const byCell = new Map(heat.map((cell) => [`${cell.weekday}-${cell.hour}`, cell]));
+  const most = Math.max(...heat.map((cell) => cell.total_cents));
+  const hours = heat.map((cell) => cell.hour);
+  const grid = [element("span")];
+  for (const weekday of weekdays) grid.push(element("span", "heat-day", weekday.slice(0, 2)));
+  for (let hour = Math.min(...hours); hour <= Math.max(...hours); hour++) {
+    grid.push(element("span", "heat-hour", clock(hour)));
+    for (let weekday = 1; weekday <= 7; weekday++) {
+      const cell = byCell.get(`${weekday}-${hour}`);
+      if (!cell) {
+        grid.push(element("span", "heat-cell"));
+        continue;
+      }
+      const button = element("button", "heat-cell");
+      button.type = "button";
+      button.setAttribute("aria-label", cellLabel(cell));
+      button.setAttribute("aria-pressed", "false");
+      // A floor keeps the quietest hour that sold visible against an empty one.
+      const strength = 30 + Math.round((cell.total_cents / most) * 70);
+      button.style.backgroundColor = `color-mix(in srgb, var(--brand) ${strength}%, var(--page))`;
+      button.addEventListener("click", () => {
+        for (const other of find("#in-heat").querySelectorAll("button"))
+          other.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-pressed", "true");
+        detail.textContent = cellLabel(cell);
+      });
+      grid.push(button);
+    }
+  }
+  find("#in-heat").replaceChildren(...grid);
+}
+
 function render(report) {
   renderTotals(report);
   const empty = report.current.sales === 0;
   find("#in-empty").hidden = !empty;
   find("#in-trend-section").hidden = empty;
-  if (!empty) renderTrend(report.daily);
+  find("#in-heat-section").hidden = empty;
+  if (empty) return;
+  renderTrend(report.daily);
+  renderHeat(report.heat);
 }
 
 async function load() {
