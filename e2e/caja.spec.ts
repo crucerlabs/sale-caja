@@ -268,9 +268,67 @@ test("a paid sale shows in today's report", async ({ page, browser }) => {
   await expect(best.getByText(name)).toHaveCount(0);
 });
 
+test("a paid sale adds to the insights, with its profit", async ({ page, browser }) => {
+  const name = `Ganancia ${Date.now()}`;
+  const settings = await openMerchantScreen(await (await browser.newContext()).newPage(), "caja");
+  await settings.getByRole("button", { name: "+ Nuevo producto" }).click();
+  await settings.getByLabel("Nombre").fill(name);
+  await settings.getByLabel("Precio por pieza, en pesos").fill("37");
+  await settings.getByLabel("Te cuesta por pieza, en pesos").fill("20");
+  await settings.getByRole("button", { name: "Guardar" }).click();
+  await expect(row(settings, name)).toContainText("ganas $17.00");
+
+  // Other tests sell too: compare with what the week had before this sale.
+  const profit = settings.locator("#in-profit");
+  const cents = async () =>
+    Math.round(Number((await profit.textContent())?.replace(/[^0-9.]/g, "") || 0) * 100);
+  await settings.getByRole("button", { name: "Análisis", exact: true }).click();
+  await expect(settings.getByRole("button", { name: "7 días" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(profit).not.toBeEmpty();
+  const before = await cents();
+
+  const register = await openTeamScreen(page, "caja");
+  await register.getByLabel("Buscar producto").fill(name);
+  await register.getByRole("button", { name: `Agregar ${name}` }).click();
+  await register.getByRole("button", { name: `Agregar uno de ${name}` }).click();
+  await register.getByRole("button", { name: "Cobrar $74.00" }).click();
+  await payAsTeam(page);
+
+  await expect(async () => {
+    await settings.getByRole("button", { name: "Corte del día" }).click();
+    await settings.getByRole("button", { name: "Análisis", exact: true }).click();
+    await expect(profit).not.toBeEmpty();
+    expect(await cents()).toBe(before + 3400);
+  }).toPass({ timeout: 15_000 });
+  await expect(settings.getByText(/^Tu mejor día: /)).toBeVisible();
+  // Today is the last bar: touching it says what it sold.
+  await settings.getByRole("group", { name: "Ventas por día" }).getByRole("button").last().click();
+  await expect(settings.getByText(/: \$[\d,.]+, \d+ ventas?$/)).toBeVisible();
+  await settings.getByRole("button", { name: "30 días" }).click();
+  await expect(
+    settings.getByRole("group", { name: "Ventas por día" }).getByRole("button"),
+  ).toHaveCount(30);
+  // A season is too long to touch day by day: it goes by week, the last one ending today.
+  await settings.getByRole("button", { name: "90 días" }).click();
+  await expect(
+    settings.getByRole("group", { name: "Ventas por semana" }).getByRole("button"),
+  ).toHaveCount(13);
+});
+
 test("both screens fit a phone, a tablet and a computer", async ({ page }) => {
   await openMerchantScreen(page, "caja");
   await expectFits(page, "Tus productos");
+  // expectFits left the owner's screen open without its frame: the insights tab must fit too.
+  await page.getByRole("button", { name: "Análisis", exact: true }).click();
+  await expect(page.getByText("Solo cuenta lo cobrado con SALE.")).toBeVisible();
+  for (const width of [320, 360, 820, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const content = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(content, `Análisis a ${width} px`).toBeLessThanOrEqual(width);
+  }
   await openTeamScreen(page, "caja");
   await expectFits(page, "Toca un producto para agregarlo.");
 });

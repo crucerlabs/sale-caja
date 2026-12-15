@@ -8,11 +8,13 @@
     <link rel="stylesheet" href="caja.css" />
     <script type="module" src="settings.js"></script>
     <script type="module" src="day.js"></script>
+    <script type="module" src="insights.js"></script>
   </head>
   <body class="merchant settings full" data-sale-origin="{{.SaleOrigin}}">
     <nav class="tabs" aria-label="Secciones">
       <button id="tab-products" type="button" aria-current="page">Productos</button>
       <button id="tab-day" type="button">Corte del día</button>
+      <button id="tab-insights" type="button">Análisis</button>
     </nav>
     <p id="problem" class="problem" role="alert" hidden></p>
 
@@ -37,6 +39,31 @@
         <ul id="day-hours" class="hours"></ul>
       </section>
       <p class="hint">Suma las cuentas pagadas con SALE. Lo que cobras en efectivo no aparece aquí.</p>
+    </section>
+
+    <section id="insights-view" class="insights" aria-label="Análisis" hidden>
+      <div class="periods" role="group" aria-label="Periodo">
+        <button type="button" data-days="7" aria-pressed="true">7 días</button>
+        <button type="button" data-days="30" aria-pressed="false">30 días</button>
+        <button type="button" data-days="90" aria-pressed="false">90 días</button>
+      </div>
+      <dl class="stats insight-stats">
+        <div class="card stat"><dt>Vendiste</dt><dd id="in-total"></dd><dd id="in-total-change" class="change"></dd></div>
+        <div class="card stat"><dt>Ventas</dt><dd id="in-count"></dd><dd id="in-count-change" class="change"></dd></div>
+        <div class="card stat"><dt>Promedio</dt><dd id="in-average"></dd><dd id="in-average-change" class="change"></dd></div>
+        <div class="card stat">
+          <dt>Ganancia</dt><dd id="in-profit"></dd><dd id="in-profit-note" class="change"></dd>
+          <dd id="in-no-cost" hidden><button id="in-add-costs" class="link" type="button">Pon cuánto te cuesta cada producto</button></dd>
+        </div>
+      </dl>
+      <p id="in-empty" class="card empty muted" hidden>Todavía no hay ventas en estos días.</p>
+      <section id="in-trend-section" class="card" aria-labelledby="in-trend-title">
+        <h3 id="in-trend-title">Ventas por día</h3>
+        <p id="in-trend-detail" class="muted" aria-live="polite"></p>
+        <div id="in-trend" class="trend" role="group" aria-label="Ventas por día"></div>
+        <div class="trend-axis muted"><span id="in-trend-first"></span><span id="in-trend-last"></span></div>
+      </section>
+      <p class="hint">Solo cuenta lo cobrado con SALE. Lo que cobras en efectivo no aparece aquí.</p>
     </section>
 
     <div id="products-view">

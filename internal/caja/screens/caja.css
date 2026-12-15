@@ -445,20 +445,26 @@ body.register {
 
 /* ---------- The day report ---------- */
 
-.tabs {
+.tabs,
+.periods {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
   background: var(--soft);
 }
-.tabs button {
+.tabs button,
+.periods button {
+  padding-inline: 4px;
+  font-size: 15px;
+  white-space: nowrap;
   border: 0;
   background: none;
   color: var(--muted);
 }
-.tabs [aria-current="page"] {
+.tabs [aria-current="page"],
+.periods [aria-pressed="true"] {
   background: #fff;
   color: var(--ink);
   font-weight: 600;
@@ -555,6 +561,79 @@ body.register {
 body.settings > :not(#products-view),
 #products-view > :not(.catalog) {
   max-width: 720px;
+}
+
+/* ---------- Insights ---------- */
+
+.insights {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.insight-stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 640px) {
+  .insight-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.stat .change {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.stat .change.up {
+  color: var(--paid);
+}
+.stat .change.down {
+  color: var(--bad-ink);
+}
+.stat .link {
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+  text-align: start;
+}
+.trend {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  block-size: 140px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.trend.dense {
+  gap: 1px;
+}
+/* The whole column is the target: a short bar is still easy to touch. */
+.trend-day {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.trend-bar {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2px;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--brand) 70%, var(--page));
+}
+.trend-day[aria-pressed="true"] .trend-bar,
+.trend-day:hover .trend-bar {
+  background: var(--brand);
+}
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 13px;
 }
 
 /* Last, so it beats the display rules above that share its specificity. */

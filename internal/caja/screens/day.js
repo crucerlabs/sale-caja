@@ -1,3 +1,4 @@
+import { onOpen } from "./tabs.js";
 import { attempt, call, pesos } from "./ui/sale.js";
 
 const find = (selector) => document.querySelector(selector);
@@ -95,24 +96,8 @@ async function load(day) {
   render(await call("GET", day ? `settings/day?date=${day}` : "settings/day"));
 }
 
-function show(view) {
-  const onDay = view === "day";
-  find("#day-view").hidden = !onDay;
-  find("#products-view").hidden = onDay;
-  find("#problem").hidden = true;
-  for (const [tab, current] of [
-    ["#tab-day", onDay],
-    ["#tab-products", !onDay],
-  ]) {
-    if (current) find(tab).setAttribute("aria-current", "page");
-    else find(tab).removeAttribute("aria-current");
-  }
-  // Each visit shows today: the day keeps selling while the owner looks at products.
-  if (onDay) attempt(() => load());
-}
-
-find("#tab-day").addEventListener("click", () => show("day"));
-find("#tab-products").addEventListener("click", () => show("products"));
+// Each visit shows today: the day keeps selling while the owner looks at products.
+onOpen("day", () => attempt(() => load()));
 // Until a day has loaded there is nothing to move from: load today instead.
 const move = (days) => attempt(() => load(shown && shift(shown, days)));
 find("#day-prev").addEventListener("click", () => move(-1));
