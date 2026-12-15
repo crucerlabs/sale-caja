@@ -125,6 +125,8 @@ Lo que quiero en Caja: [describe el cambio con tus palabras]
 | `make audit`    | Vulnerabilidades en dependencias                                                     |
 | `make capturas` | Vuelve a tomar las imágenes de este README. Borra el catálogo y las ventas de prueba |
 | `make registro` | Registra el módulo ya publicado con la llave que te dio SALE                         |
+| `make publicar` | Publica en Google Cloud con `infra/produccion.env`. La primera vez crea todo         |
+| `make secreto`  | Guarda en Google Cloud el secreto que te contestó `make registro`                    |
 | `make kit`      | Trae la última versión del kit                                                       |
 | `make stop`     | Apaga SALE y olvida los datos de prueba                                              |
 
@@ -144,6 +146,18 @@ Cada día, la acción **actualizar** busca una versión nueva del kit y de SALE.
 5. Publícalo con las variables de [dev/env.sh](dev/env.sh) y los valores reales, salvo `SALE_MODULE_SECRET`: ahí pon un secreto provisional tuyo (`echo "whsec_$(openssl rand -base64 32)"`), nunca el de `dev/env.sh`, que es público.
 6. Corre `make registro SALE=<SALE_CORE_URL> DIRECCION=<la de tu módulo>` y pega la llave: te contesta el **secreto** una sola vez.
 7. Cambia el provisional por ese secreto en tu servidor. **Nunca lo pongas en el repositorio.**
+
+### En Google Cloud, con un comando
+
+Los pasos 2, 5 y 7 ya están hechos en [`infra/publicar.sh`](infra/publicar.sh): Cloud Run para el servidor, con https; Cloud SQL con PostgreSQL 18 para los datos, y Secret Manager para las contraseñas. Es lo mismo que usa SALE. La base más chica cuesta unos 10 dólares al mes; Cloud Run, casi nada con el tráfico de una tienda.
+
+1. Instala [gcloud](https://cloud.google.com/sdk/docs/install) y entra con `gcloud auth login`. Necesitas un proyecto con facturación activa.
+2. Copia `infra/produccion.env.example` como `infra/produccion.env` y pon el ID del proyecto y las cuatro direcciones que te dio SALE.
+3. `make publicar`. La primera vez crea todo (la base tarda unos 10 minutos) y al final te dice la dirección de Caja.
+4. `make registro SALE=<SALE_CORE_URL> DIRECCION=<la dirección de Caja>` y pega la llave.
+5. `make secreto` y pega el secreto que te contestó. Caja se reinicia con él.
+
+Para cada versión nueva, solo `make publicar`: migra la base antes de cambiar el servidor.
 
 Entra como **No verificado**: solo lo ve tu negocio hasta que SALE revisa el código, los datos que guarda y los servicios que usa. Solo aprueba módulos que cumplen [lo que permite la ley](kit/contract/legal.md): Caja no sugiere tabaco ni alcohol, y lo que el dueño venda en su tienda le toca a él. Si después cambias la ficha (nombre, ícono, pantallas o eventos), pide a SALE que la apruebe y no quites rutas mientras tanto: todo está en [Cambiar la ficha](kit/contract/README.md#cambiar-la-ficha).
 

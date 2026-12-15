@@ -5,7 +5,7 @@ ENV := . dev/env.sh &&
 PLANTILLA := https://github.com/sale-mx/sale-modulo
 SKILLS := sale-viabilidad dev-spec dev-feature dev-review dev-debug dev-pr dev-address-pr-feedback dev-sync-skills
 
-.PHONY: dev sale run check test e2e conforme audit capturas registro alta logs kit contrato stop
+.PHONY: publicar secreto dev sale run check test e2e conforme audit capturas registro alta logs kit contrato stop
 
 dev: sale run ## Levanta todo. Tablero: http://localhost:8780
 
@@ -46,6 +46,12 @@ registro: ## Registra tu módulo publicado: make registro SALE=<dirección de SA
 	@read -rsp "Llave que te dio SALE: " llave && echo && \
 		curl -sS --fail-with-body --json "{\"key\":\"$$llave\",\"address\":\"$(DIRECCION)\"}" "$(SALE)/modules/v1/registrations" && echo && \
 		echo "Guarda el secreto en tu servidor como SALE_MODULE_SECRET: no se vuelve a ver."
+
+publicar: ## Publica en Google Cloud (Cloud Run y Cloud SQL) con infra/produccion.env. La primera vez lo crea todo
+	infra/publicar.sh
+
+secreto: ## Guarda en Google Cloud el secreto que te contestó make registro
+	infra/publicar.sh secreto
 
 alta: # Nombre anterior de registro; se quitará
 	@echo "make alta ahora se llama make registro." >&2

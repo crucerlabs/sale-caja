@@ -42,7 +42,7 @@ Sin formato fijo.
 ## 7. Ambientes
 
 - **Local:** `make dev`. Para depurar: el tablero `http://localhost:8780` enseña los eventos entregados, y `make logs` lo que dice SALE. Ahí el módulo sale verificado y hecho por SALE.
-- **Producción:** donde la persona lo publique (`Dockerfile`, https, PostgreSQL 18+), con las variables de `dev/env.sh` y los valores que da SALE. Se registra una sola vez con `make registro`; después, cada cambio de ficha lo aprueba SALE (`kit/contract/README.md`, "Cambiar la ficha").
+- **Producción:** Google Cloud con `make publicar` (`infra/publicar.sh`): Cloud Run `caja`, tarea `caja-migrate`, Cloud SQL `caja` (PostgreSQL 18) y los secretos `caja-database-url` y `caja-sale-secret`. El proyecto y las direcciones de SALE van en `infra/produccion.env`, que no se sube. Los registros se leen en Cloud Run → `caja` → Registros. Sirve cualquier otro lugar con el `Dockerfile`, https y PostgreSQL 18+. Se registra una sola vez con `make registro`; después, cada cambio de ficha lo aprueba SALE (`kit/contract/README.md`, "Cambiar la ficha").
 
 ## 8. Fronteras de confianza
 
