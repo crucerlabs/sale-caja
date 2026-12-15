@@ -17,7 +17,7 @@ Las decisiones que cambian qué hace el módulo o cómo se ve son de quien lo pi
 
 Este módulo es **Caja**: sustituyó a Propina, el ejemplo de la plantilla. La migración `00001` es del kit y se queda. El plan vive en `scratch/specs/`. Quién hizo el módulo no va en la ficha: lo registra SALE.
 
-**Publicar y registrar lo hace la persona**, siguiendo "Publicarlo" del `README.md`. La llave la escribe ella en su terminal con `make registro`, y el secreto que le contesta lo pone ella en su servidor: nunca se los pidas en el chat ni los guardes en el repositorio. Tú preparas la ficha y le dices qué revisará SALE.
+**Publicar y registrar lo hace la persona**, siguiendo "Para publicarlo" del `README.md`. La llave la escribe ella en su terminal con `make registro`, y el secreto que le contesta lo pone ella en su servidor: nunca se los pidas en el chat ni los guardes en el repositorio. Tú preparas la ficha y le dices qué revisará SALE.
 
 ## Reglas
 
