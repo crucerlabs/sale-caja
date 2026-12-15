@@ -3,7 +3,7 @@
   "contract": "1",
   "id": "caja",
   "name": "Caja",
-  "description": "Quien atiende arma la cuenta tocando tus productos, por pieza o por peso, y cobra con SALE. Lleva tus existencias y te avisa qué se está acabando.",
+  "description": "Quien atiende arma la cuenta tocando o escaneando tus productos, por pieza o por peso, y cobra con SALE. Lleva tus existencias, te avisa qué se acaba y te da el corte del día.",
   "operator": {
     "name": "Arturo Cantú",
     "contact": "https://github.com/Cantuuuu/sale-caja"
@@ -16,8 +16,8 @@
     "path": "/events"
   },
   "stores": [
-    "Productos, precios y existencias de cada comercio",
-    "Cada venta con sus productos y si se pagó, sin datos de quien pagó"
+    "Productos, precios, códigos de barras y existencias de cada comercio",
+    "Cada venta con sus productos y la hora en que se pagó, sin datos de quien pagó"
   ],
   "external_services": []
 }
