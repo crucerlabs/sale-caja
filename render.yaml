@@ -1,18 +1,21 @@
 # Render Blueprint: New > Blueprint in the Render dashboard, pick this repository, fill the four SALE addresses.
-# Paid plans on purpose: a free service sleeps after 15 minutes and a free database is deleted after 30 days.
+# Free plans, for trying it alone: the service sleeps after 15 minutes and wakes in about a minute,
+# and the database is deleted 30 days after it was created. Before a real store uses it, switch both
+# to paid plans (starter and basic-256mb) and move the migration to `preDeployCommand: /server migrate`.
 services:
   - type: web
     name: caja
     runtime: docker
-    plan: starter
+    plan: free
     # Closest to SALE, which runs in Google's us-central1.
     region: ohio
     healthCheckPath: /ready
-    # The tables change before the code that uses them arrives.
-    preDeployCommand: /server migrate
     envVars:
       - key: PORT
         value: "8080"
+      # The free plan has no pre-deploy step: the one instance migrates when it starts.
+      - key: MODULE_MIGRATE_ON_START
+        value: "true"
       - key: MODULE_DATABASE_URL
         fromDatabase:
           name: caja-db
@@ -32,7 +35,7 @@ services:
 
 databases:
   - name: caja-db
-    plan: basic-256mb
+    plan: free
     region: ohio
     postgresMajorVersion: "18"
     databaseName: caja

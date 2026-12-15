@@ -149,7 +149,7 @@ Cada día, la acción **actualizar** busca una versión nueva del kit y de SALE.
 
 ### En Render, sin instalar nada
 
-[`render.yaml`](render.yaml) ya describe el servidor y la base (PostgreSQL 18, migrada antes de cada versión). Cuesta unos 13 dólares al mes: el plan gratis se duerme a los 15 minutos y borra la base a los 30 días, y eso no sirve para una tienda.
+[`render.yaml`](render.yaml) ya describe el servidor y la base (PostgreSQL 18), en el **plan gratis**: sirve para probarlo tú. Se duerme a los 15 minutos sin uso y tarda cerca de un minuto en despertar, y la base se borra a los 30 días. Antes de que lo use una tienda, pasa los dos a planes de paga (unos 13 dólares al mes): el archivo dice cómo.
 
 1. En [Render](https://dashboard.render.com): **New → Blueprint**, conecta tu GitHub y elige este repositorio.
 2. Te pide las cuatro direcciones que te dio SALE. Ponlas y dale **Deploy**. Al terminar, copia la dirección de `caja` (algo como `https://caja-xxxx.onrender.com`).
