@@ -145,7 +145,7 @@ Cada día, la acción **actualizar** busca una versión nueva del kit y de SALE.
 6. Corre `make registro SALE=<SALE_CORE_URL> DIRECCION=<la de tu módulo>` y pega la llave: te contesta el **secreto** una sola vez.
 7. Cambia el provisional por ese secreto en tu servidor. **Nunca lo pongas en el repositorio.**
 
-Entra como **No verificado**: solo lo ve tu negocio hasta que SALE revisa el código, los datos que guarda y los servicios que usa. Si después cambias la ficha (nombre, ícono, pantallas o eventos), pide a SALE que la apruebe y no quites rutas mientras tanto: todo está en [Cambiar la ficha](kit/contract/README.md#cambiar-la-ficha).
+Entra como **No verificado**: solo lo ve tu negocio hasta que SALE revisa el código, los datos que guarda y los servicios que usa. Solo aprueba módulos que cumplen [lo que permite la ley](kit/contract/legal.md): Caja no sugiere tabaco ni alcohol, y lo que el dueño venda en su tienda le toca a él. Si después cambias la ficha (nombre, ícono, pantallas o eventos), pide a SALE que la apruebe y no quites rutas mientras tanto: todo está en [Cambiar la ficha](kit/contract/README.md#cambiar-la-ficha).
 
 > [!NOTE]
 > Por ahora las llaves son solo por invitación.

@@ -1,10 +1,14 @@
 package sale_test
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
+
+	"github.com/google/uuid"
 
 	"modulo/kit/sale"
 	"modulo/kit/saletest"
@@ -27,5 +31,19 @@ func TestSoloSeEnsenaLoQueLaPersonaPuedeCorregir(t *testing.T) {
 		if err == nil || errors.As(err, &rejected) != isForPeople {
 			t.Errorf("%d: %v", code, err)
 		}
+	}
+}
+
+func TestElEjemploDelContratoTraeElQR(t *testing.T) {
+	body, err := os.ReadFile("../contract/examples/payment.paid.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var event struct{ Data sale.Payment }
+	if err := json.Unmarshal(body, &event); err != nil {
+		t.Fatal(err)
+	}
+	if event.Data.Point == nil || event.Data.Point.Name != "Mesa 4" || event.Data.Point.ID == uuid.Nil {
+		t.Errorf("QR: %+v", event.Data.Point)
 	}
 }

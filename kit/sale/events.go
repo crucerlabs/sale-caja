@@ -31,7 +31,15 @@ type Payment struct {
 	// PayerRef va vacío cuando no se sabe quién pagó.
 	PayerRef string            `json:"payer_ref"`
 	Metadata map[string]string `json:"metadata"`
-	PaidAt   time.Time         `json:"-"`
+	// Point es el QR donde se cobró. Nil en PayerForgotten y en pagos de antes del 15 de diciembre de 2026.
+	Point  *Point    `json:"point"`
+	PaidAt time.Time `json:"-"`
+}
+
+// Point es un QR del comercio, como una mesa o una caja. Agrupa por ID: el nombre puede cambiar.
+type Point struct {
+	ID   uuid.UUID `json:"id"`
+	Name string    `json:"name"`
 }
 
 // Apply guarda lo que un módulo hace con un evento, dentro de la transacción que marca el evento como recibido.

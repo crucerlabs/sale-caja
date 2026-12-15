@@ -8,6 +8,9 @@ Antes de construir, parte la idea en necesidades y busca cada una aquí. **Lo qu
 | Que el equipo arme la cuenta en SALE Cobros | Sí | Pantalla `team` y una propuesta |
 | Que el dueño lo configure | Sí | Pantalla `merchant` |
 | Saber que se pagó lo que propuso | Sí | Evento `payment.paid` |
+| Saber en qué QR (mesa o caja) se pidió | Sí | `point` del evento `payment.paid` |
+| Leer códigos de barras en la caja | Sí | Con un lector USB o Bluetooth, que escribe en un campo de texto de la pantalla `team` |
+| Usar la cámara, el micrófono o la ubicación del celular | No | El marco no los permite |
 | Saber de todos los pagos del comercio | Sí, con revisión | `events.all_payments`. El comercio lo acepta al encenderlo, o después si lo pides más tarde |
 | Reconocer a quien regresa | Sí, si acepta | `payer_purpose`. Recibe un código distinto en cada comercio, nunca su celular |
 | Guardar sus propios datos | Sí | En su base, separados por `install_id` |

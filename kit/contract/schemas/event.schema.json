@@ -21,6 +21,15 @@
           "type": "object",
           "additionalProperties": { "type": "string" },
           "description": "Lo que mandó el módulo en su propuesta. Vacío si el pago no es suyo."
+        },
+        "point": {
+          "type": "object",
+          "required": ["id", "name"],
+          "description": "El QR del comercio donde se cobró, por ejemplo una mesa o una caja. Solo en payment.paid; puede faltar en pagos de antes del 15 de diciembre de 2026.",
+          "properties": {
+            "id": { "type": "string", "format": "uuid", "description": "No cambia aunque el comercio renombre el QR." },
+            "name": { "type": "string", "description": "Como lo llama el comercio hoy: hasta 40 caracteres." }
+          }
         }
       }
     }

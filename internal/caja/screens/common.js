@@ -5,14 +5,7 @@ const weight = (...names) => names.map((name) => ({ name, kind: "weight" }));
 export const commonProducts = [
   {
     group: "Bebidas",
-    items: unit(
-      "Refresco 600 ml",
-      "Refresco 2 L",
-      "Agua 600 ml",
-      "Agua 1.5 L",
-      "Jugo 1 L",
-      "Cerveza 355 ml",
-    ),
+    items: unit("Refresco 600 ml", "Refresco 2 L", "Agua 600 ml", "Agua 1.5 L", "Jugo 1 L"),
   },
   {
     group: "Pan y tortillas",

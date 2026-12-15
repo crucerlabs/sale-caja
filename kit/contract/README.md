@@ -44,6 +44,8 @@ Quién hizo el módulo no lo dices tú: lo registra SALE, y es lo que ve el come
 2. Con tu módulo ya publicado, mándala a [`POST /modules/v1/registrations`](openapi.yaml) con tu dirección. SALE lee tu ficha y tu ícono, y te contesta el **secreto** una sola vez.
 3. Queda como **No verificado**: lo ven tu negocio y los que SALE le asigne a tu cuenta de creador. Al verificarlo lo ven todos.
 
+SALE solo aprueba y verifica módulos que cumplen [lo que permite la ley](legal.md): léelo antes de construir.
+
 Necesitas tu propio negocio en SALE para probarlo de verdad: díselo al pedir la llave. Si SALE quita un negocio de tu lista, se le apaga y deja de mandarte sus eventos.
 
 ## Cambiar la ficha

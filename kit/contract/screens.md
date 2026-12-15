@@ -15,6 +15,7 @@ https://ejemplo.mx/propina/?install_id=0198f2a0-…#PASE
 - El **pase** va después de `#` para que no llegue a los logs. Es una cadena opaca: mándala a tu servidor sin interpretarla.
 - `install_id` en la dirección **no prueba nada**: cualquiera lo puede cambiar. Úsalo para enseñar lo público y deja que SALE revise el pase.
 - En la pantalla `merchant`, confirma el pase con SALE en **cada** solicitud que lea o cambie algo.
+- El marco **no da acceso a la cámara**, al micrófono ni a la ubicación. Un lector de códigos de barras USB o Bluetooth sí sirve: escribe el código como un teclado en un campo de texto.
 
 ## La marca la pone SALE
 
