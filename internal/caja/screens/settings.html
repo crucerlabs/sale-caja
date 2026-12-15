@@ -14,10 +14,14 @@
         <h2>Tus productos</h2>
         <p id="summary" class="muted"></p>
       </div>
-      <button id="new" type="button" hidden>+ Nuevo producto</button>
+      <div class="head-actions">
+        <button id="many" type="button" hidden>Agregar varios</button>
+        <button id="new" type="button" hidden>+ Nuevo producto</button>
+      </div>
     </header>
 
     <p id="saved" class="saved" role="status" hidden>Guardado.</p>
+    <p id="imported" class="saved" role="status" hidden></p>
     <p id="problem" class="problem" role="alert" hidden></p>
     <button id="retry" type="button" hidden>Intentar otra vez</button>
 
@@ -54,6 +58,33 @@
       </div>
     </form>
 
+    <section id="starter" class="card sheet" aria-labelledby="starter-title" hidden>
+      <div class="starter-head">
+        <h2 id="starter-title">Agregar varios</h2>
+        <button id="starter-close" type="button">Cerrar</button>
+      </div>
+      <form id="common" class="starter-part">
+        <p class="hint">Palomea lo que vendes y ponle tu precio. Luego lo cambias cuando quieras.</p>
+        <div id="common-list"></div>
+        <button id="common-save" class="primary starter-save">Guardar</button>
+      </form>
+      <form id="upload" class="starter-part">
+        <h3>O sube tu lista</h3>
+        <p class="hint">
+          Desde Excel o Google Sheets, guárdala como CSV. Columnas: <strong>nombre</strong>, <strong>precio</strong>, y si
+          quieres forma (pieza o kilo), código y existencias.
+        </p>
+        <pre class="example">nombre,precio,forma,existencias
+Bolillo,3,pieza,120
+Queso panela,160,kilo,2.5</pre>
+        <label>
+          Archivo CSV
+          <input name="file" type="file" accept=".csv,text/csv,text/plain" />
+        </label>
+        <button class="primary">Subir lista</button>
+      </form>
+    </section>
+
     <section id="low-section" class="card running-low" aria-labelledby="low-title" hidden>
       <h3 id="low-title">Por acabarse</h3>
       <ul id="low-list" class="low-list" aria-label="Por acabarse"></ul>
@@ -62,7 +93,8 @@
     <ul id="catalog" class="catalog" aria-label="Tus productos"></ul>
     <div id="empty" class="card empty" hidden>
       <p><strong>Todavía no agregas productos.</strong></p>
-      <p class="muted">Agrega el primero: la caja lo ve al instante.</p>
+      <p class="muted">Empieza con los productos más comunes o sube tu lista: la caja los ve al instante.</p>
+      <button id="start" class="primary" type="button">Agregar varios</button>
     </div>
 
     <form id="stock" class="stock-form" hidden>

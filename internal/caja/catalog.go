@@ -119,9 +119,9 @@ type querier interface {
 func insertProduct(ctx context.Context, db querier, install uuid.UUID, p Product) (uuid.UUID, error) {
 	var id uuid.UUID
 	err := db.QueryRow(ctx, `
-		INSERT INTO products (install_id, name, price_cents, favorite, kind, low_stock_at, barcode)
-		SELECT $1, $2, $3, $4, $5, $6, nullif($7, '') WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $8
-		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode, maxProductCount).Scan(&id)
+		INSERT INTO products (install_id, name, price_cents, favorite, kind, low_stock_at, barcode, stock)
+		SELECT $1, $2, $3, $4, $5, $6, nullif($7, ''), $8 WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $9
+		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode, p.Stock, maxProductCount).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return uuid.Nil, ErrTooMany
 	}
@@ -181,11 +181,13 @@ func validProduct(p Product) (Product, error) {
 		p.Kind = byUnit
 	}
 	if (p.Kind != byUnit && p.Kind != byWeight) || p.Name == "" || utf8.RuneCountInString(p.Name) > maxNameLength || p.PriceCents < 1 || p.PriceCents > maxPriceCents ||
-		(p.LowStockAt != nil && (*p.LowStockAt < 0 || *p.LowStockAt > maxStock)) {
+		outOfStockRange(p.LowStockAt) || outOfStockRange(p.Stock) {
 		return p, ErrInvalidProduct
 	}
 	return p, nil
 }
+
+func outOfStockRange(n *int64) bool { return n != nil && (*n < 0 || *n > maxStock) }
 
 // ReceiveStock adds what arrived; a product nobody counted starts counting from zero.
 func (s *Service) ReceiveStock(ctx context.Context, install, id uuid.UUID, received int64) error {

@@ -1,3 +1,4 @@
+import { closeStarter, openStarter } from "./starter.js";
 import { attempt, call, pesos, ready, toCents } from "./ui/sale.js";
 
 const find = (selector) => document.querySelector(selector);
@@ -8,6 +9,8 @@ const stockForm = find("#stock");
 let editing = null;
 /** The product and what is being done to its stock: "receive" or "count". */
 let stocking = null;
+/** The catalog as last loaded. */
+let catalog = [];
 
 // Stock lives in pieces or grams; the owner writes kilos for what is sold by weight.
 const byWeight = (product) => product.kind === "weight";
@@ -28,6 +31,8 @@ function startEditing(product) {
   updatePriceLabel();
   find("#form-title").textContent = product ? "Cambiar producto" : "Nuevo producto";
   find("#saved").hidden = true;
+  find("#imported").hidden = true;
+  closeStarter();
   find("#new").hidden = true;
   form.hidden = false;
   form.scrollIntoView({ block: "start" });
@@ -203,8 +208,10 @@ function removeButton(product) {
 async function load() {
   find("#retry").hidden = false;
   const { products } = await call("GET", "settings/products");
+  catalog = products;
   renderCatalog(products);
   if (form.hidden) find("#new").hidden = false;
+  find("#many").hidden = false;
   find("#retry").hidden = true;
 }
 
@@ -262,6 +269,13 @@ barcode.addEventListener("keydown", (event) => {
 });
 find("#cancel").addEventListener("click", closeForm);
 find("#new").addEventListener("click", () => startEditing(null));
+const startMany = () => {
+  closeForm();
+  find("#saved").hidden = true;
+  openStarter(catalog, load);
+};
+find("#many").addEventListener("click", startMany);
+find("#start").addEventListener("click", startMany);
 stockForm.addEventListener("submit", (event) => {
   event.preventDefault();
   attempt(() => saveStock());

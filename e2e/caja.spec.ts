@@ -198,3 +198,39 @@ test("scanning a barcode adds its product to the bill", async ({ page, browser }
   await search.pressSequentially("0000000000000\n");
   await expect(register.getByText("Ningún producto tiene el código 0000000000000.")).toBeVisible();
 });
+
+test("the owner starts a catalog from common products and from a spreadsheet", async ({ page }) => {
+  const settings = await openMerchantScreen(page, "caja");
+  // The store stays between runs: start without the common product this test picks.
+  const telera = row(settings, "Telera");
+  if ((await telera.count()) > 0) {
+    await telera.getByRole("button", { name: "Quitar Telera" }).click();
+    await telera.getByRole("button", { name: /¿Seguro\?/ }).click();
+    await expect(telera).toHaveCount(0);
+  }
+
+  await settings.getByRole("button", { name: "Agregar varios" }).first().click();
+  await settings.getByLabel("Precio de Telera").fill("4");
+  await settings.getByRole("button", { name: "Guardar 1 producto" }).click();
+  await expect(settings.getByText("Agregamos 1 producto.")).toBeVisible();
+  await expect(row(settings, "Telera").getByText("$4.00 por pieza")).toBeVisible();
+
+  const run = Date.now();
+  const upload = async (csv: string) => {
+    await settings.getByRole("button", { name: "Agregar varios" }).first().click();
+    // What Excel on Windows saves: its old encoding, not UTF-8.
+    await settings.getByLabel("Archivo CSV").setInputFiles({
+      name: "lista.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(csv, "latin1"),
+    });
+    await settings.getByRole("button", { name: "Subir lista" }).click();
+  };
+  await upload(`nombre,precio\nArroz ${run},abc\n`);
+  await expect(settings.getByText("Renglón 2: el precio debe ser un número")).toBeVisible();
+
+  await upload(`nombre;precio;forma\r\nJamón ${run};180;kilo\r\nPan ${run};5;pieza\r\n`);
+  await expect(settings.getByText("Agregamos 2 productos.")).toBeVisible();
+  await expect(row(settings, `Jamón ${run}`).getByText("$180.00 el kilo")).toBeVisible();
+  await expect(row(settings, `Pan ${run}`)).toBeVisible();
+});

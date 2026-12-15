@@ -113,4 +113,13 @@ test("capturas para el README", async ({ browser }) => {
   await settings.getByRole("button", { name: "Recibí Coca-Cola 600 ml", exact: true }).click();
   await settings.getByLabel("¿Cuánto llegó? (piezas)").fill("24");
   await capture(owner, "recibir");
+
+  await settings.getByRole("button", { name: "Cancelar" }).click();
+  await settings.getByRole("button", { name: "Agregar varios" }).first().click();
+  await settings.getByLabel("Precio de Telera").fill("4");
+  await settings.getByLabel("Precio de Huevo por kilo").fill("48");
+  await frameOf(owner, "/settings").evaluate(() =>
+    document.querySelector("#starter")?.scrollIntoView({ block: "start" }),
+  );
+  await capture(owner, "agregar-varios");
 });

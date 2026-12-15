@@ -233,6 +233,14 @@ body.register {
   justify-content: space-between;
   gap: 12px;
 }
+.page-head {
+  flex-wrap: wrap;
+}
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .page-head button {
   flex: none;
   border-color: var(--brand);
@@ -335,6 +343,60 @@ body.register {
   flex-direction: column;
   gap: 4px;
   text-align: center;
+}
+
+/* ---------- Adding many products at once ---------- */
+
+.starter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.starter-part + .starter-part {
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+.common-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.common-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.common-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.common-price {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.common-price input {
+  width: 6.5em;
+}
+/* The list is long: saving stays at hand while the owner scrolls through it. */
+.starter-save {
+  position: sticky;
+  bottom: 12px;
+  box-shadow: 0 8px 24px rgb(21 17 15 / 18%);
+}
+.example {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 0.9em;
 }
 
 /* Last, so it beats the display rules above that share its specificity. */
