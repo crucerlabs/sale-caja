@@ -67,6 +67,7 @@ func run(log *slog.Logger, args []string) error {
 	log.Info("módulo listo", "module", manifest.ID, "addr", addr)
 	return sale.Serve(ctx, addr, sale.Handler(db, log, func(mux *http.ServeMux) {
 		mux.HandleFunc("GET /sale.module.json", sale.Manifest(modulo.Manifest))
+		mux.HandleFunc("GET /icon.png", sale.Icon(modulo.Icon))
 		mux.Handle("GET /ui/{file}", sale.UI())
 		mux.Handle("POST /events", events)
 		register.Routes(mux)

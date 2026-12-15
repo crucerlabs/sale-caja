@@ -4,10 +4,21 @@
   "id": "caja",
   "name": "Caja",
   "description": "Quien atiende arma la cuenta tocando o escaneando tus productos, por pieza o por peso, y cobra con SALE. Lleva tus existencias, te avisa qué se acaba y te da el corte del día.",
-  "operator": {
-    "name": "Arturo Cantú",
-    "contact": "https://github.com/Cantuuuu/sale-caja"
-  },
+  "icon": "/icon.png",
+  "website": "https://github.com/Cantuuuu/sale-caja",
+  "keywords": [
+    "caja",
+    "punto de venta",
+    "abarrotes",
+    "tienda",
+    "báscula",
+    "granel",
+    "inventario",
+    "existencias",
+    "código de barras",
+    "corte"
+  ],
+  "business_types": ["retail"],
   "screens": {
     "team": "/team",
     "merchant": "/settings"

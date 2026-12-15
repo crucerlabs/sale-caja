@@ -37,6 +37,12 @@ Caja **nunca cobra**: arma la cuenta y se la pasa a SALE, que manda el cobro al 
 
 En los mosaicos, la burbuja negra dice cuántos llevas en la cuenta y la etiqueta **Por acabarse** avisa qué hay que resurtir. Quien atiende nunca ve cuántos quedan: eso es solo para el dueño.
 
+Se acomoda a lo que tengas en el mostrador, del celular a la computadora: en una pantalla ancha, la cuenta queda al lado de los productos.
+
+<p align="center">
+  <img src="docs/capturas/computadora.png" width="80%" alt="La caja en una computadora: los productos en cinco columnas a la izquierda y, a la derecha, la cuenta con Coca-Cola, 2 bolillos y leche, y el botón Cobrar $57.00.">
+</p>
+
 ## Lo que ve el dueño
 
 <p align="center">
@@ -105,30 +111,37 @@ Es SALE completo en tu computadora, con banco y dinero de mentira:
 | `make conforme` | Revisa el contrato, con `make dev` corriendo                                         |
 | `make e2e`      | Cuentas y pagos completos en un navegador                                            |
 | `make audit`    | Vulnerabilidades en dependencias                                                     |
+| `make registro` | Registra el módulo ya publicado con la llave que te dio SALE                         |
 | `make capturas` | Vuelve a tomar las capturas de este README. Borra el catálogo y las ventas de prueba |
 
 ## Dónde está cada cosa
 
-| Dónde                      | Qué                                                             |
-| -------------------------- | --------------------------------------------------------------- |
-| `sale.module.json`         | La ficha que ven los comercios: nombre, descripción, qué guarda |
-| `internal/caja/catalog.go` | Productos, códigos de barras y existencias                      |
-| `internal/caja/import.go`  | Agregar varios: listas CSV y productos comunes                  |
-| `internal/caja/day.go`     | Corte del día                                                   |
-| `internal/caja/sales.go`   | Precio de cada cuenta, propuesta a SALE y descuento al pagarse  |
-| `internal/caja/http.go`    | Rutas                                                           |
-| `internal/caja/screens/`   | La caja (`register`) y el dueño (`settings`, `starter`, `day`)  |
-| `migrations/`              | Tablas                                                          |
-| `e2e/caja.spec.ts`         | Pruebas de punta a punta contra SALE                            |
-| `e2e/capturas.spec.ts`     | Las capturas de este README                                     |
-| `kit/`                     | Contrato y piezas de la plantilla de SALE. No se edita          |
+| Dónde                      | Qué                                                                         |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `sale.module.json`         | La ficha que ven los comercios: nombre, ícono, descripción y cómo la buscan |
+| `icon.png`                 | El ícono que SALE pone arriba de la pantalla y en los comprobantes          |
+| `internal/caja/catalog.go` | Productos, códigos de barras y existencias                                  |
+| `internal/caja/import.go`  | Agregar varios: listas CSV y productos comunes                              |
+| `internal/caja/day.go`     | Corte del día                                                               |
+| `internal/caja/sales.go`   | Precio de cada cuenta, propuesta a SALE y descuento al pagarse              |
+| `internal/caja/http.go`    | Rutas                                                                       |
+| `internal/caja/screens/`   | La caja (`register`) y el dueño (`settings`, `starter`, `day`)              |
+| `migrations/`              | Tablas                                                                      |
+| `e2e/caja.spec.ts`         | Pruebas de punta a punta contra SALE                                        |
+| `e2e/capturas.spec.ts`     | Las capturas de este README                                                 |
+| `kit/`                     | Contrato y piezas de la plantilla de SALE. No se edita                      |
 
 ## Publicarlo
 
 1. Que pasen `make check`, `make test`, `make e2e` y `make audit`.
-2. Sube el `Dockerfile` a un servidor con https y PostgreSQL 18 o más nuevo. Antes de cada versión corre `/server migrate`.
-3. Configura las variables de [dev/env.sh](dev/env.sh) con los valores reales. El secreto lo da SALE y nunca va en el repositorio.
-4. Pide el alta a SALE (por ahora, solo por invitación).
+2. Prepara dónde publicarlo: el `Dockerfile`, con https y PostgreSQL 18 o más nuevo. Antes de cada versión corre `/server migrate`.
+3. La ficha ya trae lo que ve el comercio: [`icon.png`](icon.png), la página del módulo (`website`), las palabras con las que lo buscan (`keywords`) y el giro (`business_types`: tiendas).
+4. Pide una **llave de registro** a [sale@crucerlabs.com](mailto:sale@crucerlabs.com). Sirve para un módulo, una vez, y vence a los 30 días. Con ella te da la dirección de SALE (`SALE_CORE_URL`) y la de sus tres apps (`SALE_ORIGIN`, `SALE_COBROS_ORIGIN`, `SALE_NEGOCIO_ORIGIN`). Dile cuál es tu negocio en SALE: es el que podrá probarlo.
+5. Publícalo con las variables de [dev/env.sh](dev/env.sh) y los valores reales, salvo `SALE_MODULE_SECRET`: ahí pon un secreto provisional tuyo (`echo "whsec_$(openssl rand -base64 32)"`), nunca el de `dev/env.sh`, que es público.
+6. Corre `make registro SALE=<SALE_CORE_URL> DIRECCION=<la de tu módulo>` y pega la llave: te contesta el **secreto** una sola vez.
+7. Cambia el provisional por ese secreto en tu servidor. **Nunca lo pongas en el repositorio.**
+
+Entra como **No verificado**: solo lo ve tu negocio hasta que SALE revisa el código, los datos que guarda y los servicios que usa. Si después cambias la ficha (nombre, ícono, pantallas o eventos), pide a SALE que la apruebe y no quites rutas mientras tanto: los detalles están en [Cambiar la ficha](kit/contract/README.md#cambiar-la-ficha).
 
 ## Licencia
 
