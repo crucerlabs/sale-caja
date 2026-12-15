@@ -72,28 +72,28 @@ Es SALE completo en tu computadora, con banco y dinero de mentira:
 - **http://localhost:8781/comercio**: entra con `dueno@ejemplo.mx` y `desarrollo`. Ahí están **SALE Cobros** (Cobrar → Cobrar un monto → Caja) y **SALE Negocio** (`/panel`, Módulos → Caja).
 - **http://localhost:8780**: el tablero. Ahí aceptas el cobro como si fueras el banco y ves cada evento que recibe el módulo.
 
-| Comando         | Para qué                                                                  |
-| --------------- | ------------------------------------------------------------------------- |
-| `make check`    | Formato y errores comunes                                                 |
-| `make test`     | Pruebas del servidor                                                      |
-| `make conforme` | Revisa el contrato, con `make dev` corriendo                              |
-| `make e2e`      | Cuentas y pagos completos en un navegador                                 |
-| `make audit`    | Vulnerabilidades en dependencias                                          |
+| Comando         | Para qué                                                                 |
+| --------------- | ------------------------------------------------------------------------ |
+| `make check`    | Formato y errores comunes                                                |
+| `make test`     | Pruebas del servidor                                                     |
+| `make conforme` | Revisa el contrato, con `make dev` corriendo                             |
+| `make e2e`      | Cuentas y pagos completos en un navegador                                |
+| `make audit`    | Vulnerabilidades en dependencias                                         |
 | `make capturas` | Vuelve a tomar las capturas de este README. Cambia el catálogo de prueba |
 
 ## Dónde está cada cosa
 
-| Dónde                      | Qué                                                            |
-| -------------------------- | -------------------------------------------------------------- |
+| Dónde                      | Qué                                                             |
+| -------------------------- | --------------------------------------------------------------- |
 | `sale.module.json`         | La ficha que ven los comercios: nombre, descripción, qué guarda |
-| `internal/caja/catalog.go` | Productos y existencias                                        |
-| `internal/caja/sales.go`   | Precio de cada cuenta, propuesta a SALE y descuento al pagarse |
-| `internal/caja/http.go`    | Rutas                                                          |
-| `internal/caja/screens/`   | La caja (`register`) y los ajustes del dueño (`settings`)      |
-| `migrations/`              | Tablas                                                         |
-| `e2e/caja.spec.ts`         | Pruebas de punta a punta contra SALE                           |
-| `e2e/capturas.spec.ts`     | Las capturas de este README                                    |
-| `kit/`                     | Contrato y piezas de la plantilla de SALE. No se edita         |
+| `internal/caja/catalog.go` | Productos y existencias                                         |
+| `internal/caja/sales.go`   | Precio de cada cuenta, propuesta a SALE y descuento al pagarse  |
+| `internal/caja/http.go`    | Rutas                                                           |
+| `internal/caja/screens/`   | La caja (`register`) y los ajustes del dueño (`settings`)       |
+| `migrations/`              | Tablas                                                          |
+| `e2e/caja.spec.ts`         | Pruebas de punta a punta contra SALE                            |
+| `e2e/capturas.spec.ts`     | Las capturas de este README                                     |
+| `kit/`                     | Contrato y piezas de la plantilla de SALE. No se edita          |
 
 ## Publicarlo
 
