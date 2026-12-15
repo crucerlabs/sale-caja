@@ -39,6 +39,10 @@
         <input name="price" type="number" inputmode="decimal" min="0.01" max="{{.MaxPesos}}" step="0.01" required placeholder="0.00" />
       </label>
       <label>
+        Código de barras
+        <input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" maxlength="14" autocomplete="off" placeholder="Opcional: escanéalo o escríbelo" />
+      </label>
+      <label>
         <span id="low-label">Avísame cuando queden (piezas)</span>
         <input name="low" type="number" min="0" max="1000000000" step="1" placeholder="Opcional" />
       </label>

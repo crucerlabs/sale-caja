@@ -10,11 +10,18 @@ const row = (settings: FrameLocator, name: string) =>
 
 async function addProduct(
   settings: FrameLocator,
-  { name, price, byKilo = false }: { name: string; price: string; byKilo?: boolean },
+  {
+    name,
+    price,
+    byKilo = false,
+    barcode,
+  }: { name: string; price: string; byKilo?: boolean; barcode?: string },
 ) {
   await settings.getByRole("button", { name: "+ Nuevo producto" }).click();
   await settings.getByLabel("Nombre").fill(name);
   if (byKilo) await settings.getByText("Por kilo", { exact: true }).click();
+  // A scanner types the code and presses Enter: that must not save the half-filled form.
+  if (barcode) await settings.getByLabel("Código de barras").pressSequentially(`${barcode}\n`);
   await settings
     .getByLabel(byKilo ? "Precio por kilo, en pesos" : "Precio por pieza, en pesos")
     .fill(price);
@@ -166,4 +173,28 @@ test("a paid sale takes from the stock and both sides see what runs low", async 
   await expect(
     counter.getByRole("button", { name: `Agregar ${name} (por acabarse)` }),
   ).toContainText("Por acabarse");
+});
+
+test("scanning a barcode adds its product to the bill", async ({ page, browser }) => {
+  const run = Date.now();
+  const [coca, jamon] = [`Coca ${run}`, `Jamón ${run}`];
+  const [cocaCode, jamonCode] = [String(run).slice(-13), `9${String(run).slice(-12)}`];
+  const settings = await openMerchantScreen(await (await browser.newContext()).newPage(), "caja");
+  await addProduct(settings, { name: coca, price: "22", barcode: cocaCode });
+  await addProduct(settings, { name: jamon, price: "180", byKilo: true, barcode: jamonCode });
+
+  const register = await openTeamScreen(page, "caja");
+  const search = register.getByLabel("Buscar producto");
+  await search.pressSequentially(`${cocaCode}\n`);
+  await search.pressSequentially(`${cocaCode}\n`);
+  await expect(search).toHaveValue("");
+  await expect(register.getByRole("button", { name: "Cobrar $44.00" })).toBeVisible();
+
+  // Something sold by weight still needs to be weighed.
+  await search.pressSequentially(`${jamonCode}\n`);
+  await register.getByRole("button", { name: "½ kg" }).click();
+  await expect(register.getByRole("button", { name: "Cobrar $134.00" })).toBeVisible();
+
+  await search.pressSequentially("0000000000000\n");
+  await expect(register.getByText("Ningún producto tiene el código 0000000000000.")).toBeVisible();
 });

@@ -167,7 +167,9 @@ func (s *Service) replyCatalogError(w http.ResponseWriter, err error) {
 	case err == nil:
 		w.WriteHeader(http.StatusNoContent)
 	case errors.Is(err, ErrInvalidProduct):
-		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("Escribe un nombre de hasta %d letras, un precio de $0.01 a %s y existencias sin negativos.", maxNameLength, pesos(maxPriceCents)))
+		sale.ReplyError(w, http.StatusBadRequest, fmt.Sprintf("Escribe un nombre de hasta %d letras, un precio de $0.01 a %s, un código de 8 a 14 números y existencias sin negativos.", maxNameLength, pesos(maxPriceCents)))
+	case errors.Is(err, ErrBarcodeTaken):
+		sale.ReplyError(w, http.StatusConflict, "Ese código ya es de otro de tus productos.")
 	case errors.Is(err, ErrInvalidStock):
 		sale.ReplyError(w, http.StatusBadRequest, "Escribe una cantidad de 0 a 1,000,000 kg o 1,000,000,000 piezas.")
 	case errors.Is(err, ErrTooMany):

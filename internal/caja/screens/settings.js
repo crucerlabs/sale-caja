@@ -2,7 +2,7 @@ import { attempt, call, pesos, ready, toCents } from "./ui/sale.js";
 
 const find = (selector) => document.querySelector(selector);
 const form = find("#product");
-const { name, kind, price, favorite, low } = form.elements;
+const { name, kind, price, favorite, low, barcode } = form.elements;
 const stockForm = find("#stock");
 /** The product being edited, or null when adding a new one. */
 let editing = null;
@@ -22,6 +22,7 @@ function startEditing(product) {
   price.value = product ? (product.price_cents / 100).toFixed(2) : "";
   favorite.checked = product?.favorite ?? false;
   kind.value = product?.kind ?? "unit";
+  barcode.value = product?.barcode ?? "";
   low.value =
     product?.low_stock_at == null ? "" : fromStock(product.low_stock_at, byWeight(product));
   updatePriceLabel();
@@ -214,6 +215,7 @@ async function save() {
     price_cents: toCents(price.value),
     favorite: favorite.checked,
     kind: kind.value,
+    barcode: barcode.value.trim(),
     low_stock_at: low.value === "" ? null : toStock(low.value, kind.value === "weight"),
   };
   if (editing) await call("PUT", `settings/products/${editing.id}`, product);
@@ -251,6 +253,13 @@ form.addEventListener("submit", (event) => {
   attempt(save);
 });
 form.addEventListener("change", updatePriceLabel);
+// A scanner ends the code with Enter: that would save the product before the price is in.
+barcode.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    low.focus();
+  }
+});
 find("#cancel").addEventListener("click", closeForm);
 find("#new").addEventListener("click", () => startEditing(null));
 stockForm.addEventListener("submit", (event) => {

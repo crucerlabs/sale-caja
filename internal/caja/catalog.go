@@ -6,11 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"modulo/kit/sale"
@@ -29,7 +31,11 @@ var (
 	ErrInvalidStock   = errors.New("invalid stock")
 	ErrNotFound       = errors.New("product not found")
 	ErrTooMany        = errors.New("too many products")
+	ErrBarcodeTaken   = errors.New("barcode taken by another product")
 )
+
+// A barcode is what a scanner types: EAN-8 to GTIN-14, digits only.
+var barcodePattern = regexp.MustCompile(`^[0-9]{8,14}$`)
 
 type Service struct {
 	db      *pgxpool.Pool
@@ -48,6 +54,7 @@ type Product struct {
 	PriceCents int64     `json:"price_cents"`
 	Favorite   bool      `json:"favorite"`
 	Kind       string    `json:"kind"`
+	Barcode    string    `json:"barcode"`
 	// Stock is counted in pieces or grams; nil means the owner does not count it. Only the owner sees it.
 	Stock      *int64 `json:"stock"`
 	LowStockAt *int64 `json:"low_stock_at"`
@@ -61,6 +68,7 @@ type TeamProduct struct {
 	PriceCents int64     `json:"price_cents"`
 	Favorite   bool      `json:"favorite"`
 	Kind       string    `json:"kind"`
+	Barcode    string    `json:"barcode"`
 	Low        bool      `json:"low"`
 }
 
@@ -72,7 +80,7 @@ const (
 // Products are the ones on sale, favorites first.
 func (s *Service) Products(ctx context.Context, install uuid.UUID) ([]Product, error) {
 	rows, _ := s.db.Query(ctx, `
-		SELECT id, name, price_cents, favorite, kind, stock, low_stock_at, `+isLow+` AS low FROM products
+		SELECT id, name, price_cents, favorite, kind, coalesce(barcode, '') AS barcode, stock, low_stock_at, `+isLow+` AS low FROM products
 		WHERE install_id = $1 AND active ORDER BY favorite DESC, name`, install)
 	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[Product])
 	if err != nil {
@@ -86,7 +94,7 @@ const isLow = `coalesce(stock <= 0 OR stock <= low_stock_at, false)`
 
 func (s *Service) TeamProducts(ctx context.Context, install uuid.UUID) ([]TeamProduct, error) {
 	rows, _ := s.db.Query(ctx, `
-		SELECT id, name, price_cents, favorite, kind, `+isLow+` AS low
+		SELECT id, name, price_cents, favorite, kind, coalesce(barcode, '') AS barcode, `+isLow+` AS low
 		FROM products WHERE install_id = $1 AND active ORDER BY favorite DESC, name`, install)
 	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[TeamProduct])
 	if err != nil {
@@ -100,18 +108,36 @@ func (s *Service) AddProduct(ctx context.Context, install uuid.UUID, p Product) 
 	if err != nil {
 		return uuid.Nil, err
 	}
+	return insertProduct(ctx, s.db, install, p)
+}
+
+// querier is the pool or a transaction, so a batch of products can share one.
+type querier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
+func insertProduct(ctx context.Context, db querier, install uuid.UUID, p Product) (uuid.UUID, error) {
 	var id uuid.UUID
-	err = s.db.QueryRow(ctx, `
-		INSERT INTO products (install_id, name, price_cents, favorite, kind, low_stock_at)
-		SELECT $1, $2, $3, $4, $5, $6 WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $7
-		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, maxProductCount).Scan(&id)
+	err := db.QueryRow(ctx, `
+		INSERT INTO products (install_id, name, price_cents, favorite, kind, low_stock_at, barcode)
+		SELECT $1, $2, $3, $4, $5, $6, nullif($7, '') WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $8
+		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode, maxProductCount).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return uuid.Nil, ErrTooMany
 	}
 	if err != nil {
-		return uuid.Nil, fmt.Errorf("add product: %w", err)
+		return uuid.Nil, catalogError("add product", err)
 	}
 	return id, nil
+}
+
+// catalogError tells a barcode another product already has apart from a failure.
+func catalogError(doing string, err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.ConstraintName == "products_barcode" {
+		return ErrBarcodeTaken
+	}
+	return fmt.Errorf("%s: %w", doing, err)
 }
 
 // UpdateProduct forgets the count when the product changes how it is sold: pieces are not grams.
@@ -122,10 +148,10 @@ func (s *Service) UpdateProduct(ctx context.Context, install uuid.UUID, p Produc
 	}
 	tag, err := s.db.Exec(ctx, `
 		UPDATE products SET name = $3, price_cents = $4, favorite = $5, kind = $6, low_stock_at = $7,
-			stock = CASE WHEN kind = $6 THEN stock END
-		WHERE id = $1 AND install_id = $2 AND active`, p.ID, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt)
+			barcode = nullif($8, ''), stock = CASE WHEN kind = $6 THEN stock END
+		WHERE id = $1 AND install_id = $2 AND active`, p.ID, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode)
 	if err != nil {
-		return fmt.Errorf("update product: %w", err)
+		return catalogError("update product", err)
 	}
 	if tag.RowsAffected() == 0 {
 		return ErrNotFound
@@ -147,6 +173,10 @@ func (s *Service) RemoveProduct(ctx context.Context, install, id uuid.UUID) erro
 
 func validProduct(p Product) (Product, error) {
 	p.Name = strings.TrimSpace(p.Name)
+	p.Barcode = strings.TrimSpace(p.Barcode)
+	if p.Barcode != "" && !barcodePattern.MatchString(p.Barcode) {
+		return p, ErrInvalidProduct
+	}
 	if p.Kind == "" {
 		p.Kind = byUnit
 	}

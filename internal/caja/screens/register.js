@@ -65,7 +65,10 @@ const priceLabel = (product) =>
 
 function shownProducts() {
   const query = plain(find("#search").value.trim());
-  if (query) return products.filter((p) => plain(p.name).includes(query)).slice(0, maxShown);
+  if (query)
+    return products
+      .filter((p) => plain(p.name).includes(query) || p.barcode?.startsWith(query))
+      .slice(0, maxShown);
   const favorites = products.filter((p) => p.favorite);
   return (favorites.length > 0 ? favorites : products).slice(0, maxShown);
 }
@@ -295,7 +298,23 @@ async function charge() {
   }
 }
 
-find("#search").addEventListener("input", renderProducts);
+find("#search").addEventListener("input", () => {
+  find("#unknown-code").hidden = true;
+  renderProducts();
+});
+// A scanner types the code and presses Enter: add that product and get ready for the next one.
+find("#search").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  const code = find("#search").value.trim();
+  if (!/^[0-9]{8,14}$/.test(code)) return;
+  const product = products.find((p) => p.barcode === code);
+  find("#search").value = "";
+  find("#unknown-code").hidden = Boolean(product);
+  find("#unknown-code").textContent = `Ningún producto tiene el código ${code}.`;
+  if (product) pickProduct(product);
+  renderProducts();
+});
 for (const quick of weightForm.querySelectorAll("[data-grams]")) {
   quick.addEventListener("click", () => addKilos(Number(quick.dataset.grams)));
 }
