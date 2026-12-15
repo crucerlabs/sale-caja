@@ -5,7 +5,7 @@ ENV := . dev/env.sh &&
 PLANTILLA := https://github.com/sale-mx/sale-modulo
 SKILLS := sale-viabilidad dev-spec dev-feature dev-review dev-debug dev-pr dev-address-pr-feedback dev-sync-skills
 
-.PHONY: dev sale run check test e2e conforme audit logs kit contrato stop
+.PHONY: dev sale run check test e2e conforme audit capturas logs kit contrato stop
 
 dev: sale run ## Levanta todo. Tablero: http://localhost:8780
 
@@ -32,6 +32,9 @@ conforme: ## Revisa por red que cumplas el contrato. Necesita make dev corriendo
 
 e2e: sale ## Paga en un navegador, con el banco simulado
 	cd e2e && pnpm test
+
+capturas: ## Toma las capturas del README en docs/capturas. Necesita make dev y cambia el catálogo de prueba
+	cd e2e && CAPTURAS=1 pnpm exec playwright test capturas.spec.ts
 
 audit: ## Vulnerabilidades conocidas en dependencias
 	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
