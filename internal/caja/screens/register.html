@@ -9,78 +9,82 @@
     <script type="module" src="register.js"></script>
   </head>
   <body
-    class="register"
+    class="register full"
     data-sale-origin="{{.SaleOrigin}}"
     data-max-quantity="{{.MaxQuantity}}"
     data-max-grams="{{.MaxGrams}}"
   >
-    <label class="search">
-      <span class="visually-hidden">Buscar producto</span>
-      <input id="search" type="search" autocomplete="off" placeholder="Buscar o escanear producto" />
-    </label>
-    <p id="unknown-code" class="problem" role="alert" hidden></p>
-    <p id="shelf-title" class="section-title">Favoritos</p>
-    <ul id="products" class="products" aria-label="Productos"></ul>
-    <p id="no-match" class="muted" hidden>No hay productos con ese nombre.</p>
-    <p id="empty-catalog" class="muted" hidden>Aún no hay productos. Pide al dueño que los agregue en SALE Negocio.</p>
-    <button id="add-free" class="add-free" type="button" hidden>+ Varios</button>
+    <div class="shelf">
+      <label class="search">
+        <span class="visually-hidden">Buscar producto</span>
+        <input id="search" type="search" autocomplete="off" placeholder="Buscar o escanear producto" />
+      </label>
+      <p id="unknown-code" class="problem" role="alert" hidden></p>
+      <p id="shelf-title" class="section-title">Favoritos</p>
+      <ul id="products" class="products" aria-label="Productos"></ul>
+      <p id="no-match" class="muted" hidden>No hay productos con ese nombre.</p>
+      <p id="empty-catalog" class="muted" hidden>Aún no hay productos. Pide al dueño que los agregue en SALE Negocio.</p>
+      <button id="add-free" class="add-free" type="button" hidden>+ Varios</button>
 
-    <form id="weight" class="card sheet" hidden>
-      <div class="sheet-head">
-        <h2 id="weight-title"></h2>
-        <p id="weight-price" class="muted"></p>
-      </div>
-      <div class="quick" role="group" aria-label="Rápido">
-        <button type="button" data-grams="250">¼ kg</button>
-        <button type="button" data-grams="500">½ kg</button>
-        <button type="button" data-grams="1000">1 kg</button>
-      </div>
-      <fieldset>
-        <legend>O dime cuánto</legend>
-        <div class="choices">
-          <label><input type="radio" name="by" value="grams" checked />En gramos</label>
-          <label><input type="radio" name="by" value="pesos" />En pesos</label>
+      <form id="weight" class="card sheet" hidden>
+        <div class="sheet-head">
+          <h2 id="weight-title"></h2>
+          <p id="weight-price" class="muted"></p>
         </div>
-      </fieldset>
-      <label>
-        <span id="weight-label">Gramos</span>
-        <input name="amount" type="number" inputmode="decimal" required />
-      </label>
-      <p id="weight-hint" class="hint" aria-live="polite"></p>
-      <div class="actions">
-        <button id="weight-cancel" type="button">Cancelar</button>
-        <button class="primary">Agregar</button>
-      </div>
-    </form>
+        <div class="quick" role="group" aria-label="Rápido">
+          <button type="button" data-grams="250">¼ kg</button>
+          <button type="button" data-grams="500">½ kg</button>
+          <button type="button" data-grams="1000">1 kg</button>
+        </div>
+        <fieldset>
+          <legend>O dime cuánto</legend>
+          <div class="choices">
+            <label><input type="radio" name="by" value="grams" checked />En gramos</label>
+            <label><input type="radio" name="by" value="pesos" />En pesos</label>
+          </div>
+        </fieldset>
+        <label>
+          <span id="weight-label">Gramos</span>
+          <input name="amount" type="number" inputmode="decimal" required />
+        </label>
+        <p id="weight-hint" class="hint" aria-live="polite"></p>
+        <div class="actions">
+          <button id="weight-cancel" type="button">Cancelar</button>
+          <button class="primary">Agregar</button>
+        </div>
+      </form>
 
-    <form id="free" class="card sheet" hidden>
-      <div class="sheet-head">
-        <h2>Varios</h2>
-        <p class="muted">Lo que no está en tus productos.</p>
-      </div>
-      <label>
-        Importe en pesos
-        <input name="pesos" type="number" inputmode="decimal" min="0.01" max="{{.MaxFreePesos}}" step="0.01" required />
-      </label>
-      <div class="actions">
-        <button id="free-cancel" type="button">Cancelar</button>
-        <button class="primary">Agregar</button>
-      </div>
-    </form>
+      <form id="free" class="card sheet" hidden>
+        <div class="sheet-head">
+          <h2>Varios</h2>
+          <p class="muted">Lo que no está en tus productos.</p>
+        </div>
+        <label>
+          Importe en pesos
+          <input name="pesos" type="number" inputmode="decimal" min="0.01" max="{{.MaxFreePesos}}" step="0.01" required />
+        </label>
+        <div class="actions">
+          <button id="free-cancel" type="button">Cancelar</button>
+          <button class="primary">Agregar</button>
+        </div>
+      </form>
+    </div>
 
-    <section class="card receipt" aria-labelledby="bill-title">
-      <div class="receipt-head">
-        <h2 id="bill-title">Cuenta</h2>
-        <span id="bill-count" class="muted"></span>
-      </div>
-      <ul id="bill" class="bill" aria-label="Cuenta"></ul>
-      <p id="empty-bill" class="muted">Toca un producto para agregarlo.</p>
-    </section>
+    <div class="till">
+      <section class="card receipt" aria-labelledby="bill-title">
+        <div class="receipt-head">
+          <h2 id="bill-title">Cuenta</h2>
+          <span id="bill-count" class="muted"></span>
+        </div>
+        <ul id="bill" class="bill" aria-label="Cuenta"></ul>
+        <p id="empty-bill" class="muted">Toca un producto para agregarlo.</p>
+      </section>
 
-    <footer class="checkout">
-      <p id="problem" class="problem" role="alert" hidden></p>
-      <button id="retry" type="button" hidden>Intentar otra vez</button>
-      <button id="charge" class="primary" type="button" disabled>Cobrar</button>
-    </footer>
+      <footer class="checkout">
+        <p id="problem" class="problem" role="alert" hidden></p>
+        <button id="retry" type="button" hidden>Intentar otra vez</button>
+        <button id="charge" class="primary" type="button" disabled>Cobrar</button>
+      </footer>
+    </div>
   </body>
 </html>

@@ -74,6 +74,18 @@ export async function openMerchantScreen(page: Page, module: string) {
   return page.frameLocator("iframe");
 }
 
+/** Abre sin marco la pantalla que está enseñando SALE y comprueba que nada se salga por un lado, del celular a la computadora. */
+export async function expectFits(page: Page, loaded: string) {
+  const url = await page.locator("iframe").getAttribute("src");
+  await page.goto(String(url));
+  await expect(page.getByText(loaded)).toBeVisible();
+  for (const width of [320, 360, 820, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const content = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(content, `a ${width} px`).toBeLessThanOrEqual(width);
+  }
+}
+
 /** Entra a SALE Cobros como el comercio de ejemplo y abre el módulo para armar la cuenta. */
 export async function openTeamScreen(page: Page, module: string) {
   await signInAsOwner(page);

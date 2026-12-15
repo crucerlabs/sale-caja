@@ -1,5 +1,5 @@
 import { expect, type FrameLocator, test } from "@playwright/test";
-import { openMerchantScreen, openTeamScreen, payAsTeam } from "./sale";
+import { expectFits, openMerchantScreen, openTeamScreen, payAsTeam } from "./sale";
 
 /** The owner's row for a product in "Tus productos". */
 const row = (settings: FrameLocator, name: string) =>
@@ -264,4 +264,11 @@ test("a paid sale shows in today's report", async ({ page, browser }) => {
   await settings.getByRole("button", { name: "Día anterior" }).click();
   await expect(settings.getByRole("heading", { name: "Ayer" })).toBeVisible();
   await expect(best.getByText(name)).toHaveCount(0);
+});
+
+test("both screens fit a phone, a tablet and a computer", async ({ page }) => {
+  await openMerchantScreen(page, "caja");
+  await expectFits(page, "Tus productos");
+  await openTeamScreen(page, "caja");
+  await expectFits(page, "Toca un producto para agregarlo.");
 });

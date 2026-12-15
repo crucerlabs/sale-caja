@@ -67,6 +67,49 @@
 body.register {
   padding: 16px 16px 0;
 }
+/* A phone or tablet shows one column, with "Cobrar" pinned below. */
+.shelf,
+.till {
+  display: contents;
+}
+@media (max-width: 819px) {
+  body.register {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+/* On a computer the bill sits beside the products, like at a till, and "Cobrar" under it. */
+@media (min-width: 820px) {
+  body.register {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    align-items: start;
+    gap: 24px;
+    padding-bottom: 16px;
+  }
+  .shelf,
+  .till {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .till {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+  }
+  .till .receipt {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .till .checkout {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
 
 .search input {
   margin-top: 0;
@@ -281,8 +324,6 @@ body.register {
 }
 
 .catalog {
-  display: flex;
-  flex-direction: column;
   gap: 10px;
 }
 .product-row {
@@ -500,6 +541,17 @@ body.register {
 .hour-amount {
   font-size: 0.9em;
   text-align: end;
+}
+
+#products-view:where(:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* A computer gives the owner room: products spread into columns, the rest keeps a readable width. */
+body.settings > :not(#products-view),
+#products-view > :not(.catalog) {
+  max-width: 720px;
 }
 
 /* Last, so it beats the display rules above that share its specificity. */

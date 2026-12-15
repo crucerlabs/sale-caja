@@ -9,7 +9,7 @@
     <script type="module" src="settings.js"></script>
     <script type="module" src="day.js"></script>
   </head>
-  <body class="merchant settings" data-sale-origin="{{.SaleOrigin}}">
+  <body class="merchant settings full" data-sale-origin="{{.SaleOrigin}}">
     <nav class="tabs" aria-label="Secciones">
       <button id="tab-products" type="button" aria-current="page">Productos</button>
       <button id="tab-day" type="button">Corte del día</button>
@@ -120,7 +120,7 @@ Queso panela,160,kilo,2.5</pre>
       <ul id="low-list" class="low-list" aria-label="Por acabarse"></ul>
     </section>
 
-    <ul id="catalog" class="catalog" aria-label="Tus productos"></ul>
+    <ul id="catalog" class="catalog columns" aria-label="Tus productos"></ul>
     <div id="empty" class="card empty" hidden>
       <p><strong>Todavía no agregas productos.</strong></p>
       <p class="muted">Empieza con los productos más comunes o sube tu lista: la caja los ve al instante.</p>

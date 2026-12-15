@@ -106,6 +106,19 @@ test("capturas para el README", async ({ browser }) => {
   await scrollTo("#weight", "end");
   await capture(counter, "pesar");
 
+  // On a computer the bill sits beside the products: the same screen, opened without SALE's frame.
+  const wide = await (
+    await browser.newContext({ viewport: { width: 1280, height: 480 } })
+  ).newPage();
+  await wide.goto(String(await counter.locator("iframe").getAttribute("src")));
+  for (const name of ["Coca-Cola 600 ml", "Bolillo", "Bolillo", "Leche entera 1 L"])
+    await wide
+      .getByRole("button", { name: `Agregar ${name}` })
+      .first()
+      .click();
+  await expect(wide.getByRole("button", { name: /^Cobrar \$/ })).toHaveText("Cobrar $57.00");
+  await wide.screenshot({ path: `${shots}/computadora.png`, animations: "disabled" });
+
   await owner.reload();
   await expect(settings.getByRole("heading", { name: "Por acabarse" })).toBeVisible();
   await capture(owner, "ajustes");
