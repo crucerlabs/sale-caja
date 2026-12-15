@@ -151,7 +151,7 @@ Cada día, la acción **actualizar** busca una versión nueva del kit y de SALE.
 
 [`infra/publicar.sh`](infra/publicar.sh) hace los pasos 2, 5 y 7: Cloud Run para el servidor, con https; Cloud SQL con PostgreSQL 18 para los datos, y Secret Manager para las contraseñas. Es lo mismo que usa SALE.
 
-**Sirve para muchos módulos.** Todos comparten una sola base (`modulos`), y cada uno tiene ahí su propia base, usuario y secretos: ninguno lee los datos de otro. Copia `infra/` a cada módulo y corre `make publicar` en cada uno. Cada servidor se duerme cuando nadie lo usa y despierta en uno o dos segundos. La base compartida cuesta unos 25 dólares al mes, tengas uno o 20 módulos; Cloud Run, casi nada con el tráfico de una tienda.
+**Sirve para muchos módulos.** Todos comparten una sola base (`modulos`), y cada uno tiene ahí su propia base, usuario y secretos: un módulo solo puede conectarse a su propia base, no a la de otro, y no puede crear bases ni usuarios. Copia `infra/` a cada módulo y corre `make publicar` en cada uno. Cada servidor se duerme cuando nadie lo usa y despierta en uno o dos segundos. La base compartida cuesta unos 25 dólares al mes, tengas uno o 20 módulos; Cloud Run, casi nada con el tráfico de una tienda.
 
 1. Instala [gcloud](https://cloud.google.com/sdk/docs/install) y entra con `gcloud auth login`. Necesitas un proyecto con facturación activa: el mismo para todos tus módulos.
 2. Copia `infra/produccion.env.example` como `infra/produccion.env` y pon el ID del proyecto y las cuatro direcciones que te dio SALE.

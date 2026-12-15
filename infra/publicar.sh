@@ -43,19 +43,49 @@ if ! exists sql instances describe "$instance"; then
     --retained-backups-count 7 --deletion-protection --ssl-mode ENCRYPTED_ONLY >/dev/null
 fi
 connection=$(g sql instances describe "$instance" --format 'value(connectionName)')
+# The postgres user creates each module's user; only the access job below can read its password.
+admin="$instance-admin@$PROYECTO.iam.gserviceaccount.com"
+if ! exists secrets describe "$instance-admin-password"; then
+  password=$(openssl rand -hex 24)
+  g sql users set-password postgres --instance "$instance" --password "$password" >/dev/null
+  printf %s "$password" | g secrets create "$instance-admin-password" --data-file=- >/dev/null
+fi
+if ! exists iam service-accounts describe "$admin"; then
+  g iam service-accounts create "$instance-admin" --display-name "Usuarios de la base $instance" >/dev/null
+fi
+g projects add-iam-policy-binding "$PROYECTO" --member "serviceAccount:$admin" \
+  --role roles/cloudsql.client --condition None >/dev/null
+g secrets add-iam-policy-binding "$instance-admin-password" --member "serviceAccount:$admin" \
+  --role roles/secretmanager.secretAccessor >/dev/null
 
 echo "3/6 Base, usuario y secretos de $name"
 if ! exists sql databases describe "$name" --instance "$instance"; then
   g sql databases create "$name" --instance "$instance" >/dev/null
 fi
 if ! exists secrets describe "$name-database-url"; then
-  # Each module has its own user, owner of its own tables: the others cannot read them.
   password=$(openssl rand -hex 24)
-  g sql users create "$name" --instance "$instance" --password "$password" >/dev/null
+  printf %s "$password" | g secrets create "$name-database-password" --data-file=- >/dev/null
   # Few connections per server, so the shared instance never runs out of them.
   printf %s "postgres://$name:$password@/$name?host=/cloudsql/$connection&pool_max_conns=3" |
     g secrets create "$name-database-url" --data-file=- >/dev/null
 fi
+g secrets add-iam-policy-binding "$name-database-password" --member "serviceAccount:$admin" \
+  --role roles/secretmanager.secretAccessor >/dev/null
+# Users made by Google share an admin role that reaches every database; this one is made with SQL,
+# owns only its tables and can connect only to its own database. Safe to run again.
+access='psql "host=/cloudsql/$CONNECTION dbname=postgres user=postgres" -v ON_ERROR_STOP=1 -q -v name="$NAME" -v pw="$MODULE_PASSWORD" <<SQL
+SELECT format('"'"'CREATE ROLE %I LOGIN'"'"', :'"'"'name'"'"') WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'"'"'name'"'"') \\gexec
+ALTER ROLE :"name" WITH LOGIN NOCREATEDB NOCREATEROLE PASSWORD :'"'"'pw'"'"';
+REVOKE ALL ON DATABASE :"name" FROM PUBLIC;
+GRANT CONNECT, TEMPORARY ON DATABASE :"name" TO :"name";
+\\c :"name"
+GRANT USAGE, CREATE ON SCHEMA public TO :"name";
+SQL'
+g run jobs deploy "$name-acceso" --region "$region" --image docker.io/library/postgres:18-alpine \
+  --service-account "$admin" --set-cloudsql-instances "$connection" --command sh --args "^@^-c@$access" \
+  --set-env-vars "CONNECTION=$connection,NAME=$name" \
+  --set-secrets "PGPASSWORD=$instance-admin-password:latest,MODULE_PASSWORD=$name-database-password:latest" >/dev/null
+g run jobs execute "$name-acceso" --region "$region" --wait >/dev/null
 if ! exists secrets describe "$name-sale-secret"; then
   # Provisional until make registro answers the real one: never the public one in dev/env.sh.
   printf %s "whsec_$(openssl rand -base64 32)" | g secrets create "$name-sale-secret" --data-file=- >/dev/null
