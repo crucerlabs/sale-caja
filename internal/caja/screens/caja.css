@@ -347,6 +347,9 @@ body.register {
 .row-price {
   font-variant-numeric: tabular-nums;
 }
+.row-margin {
+  font-size: 14px;
+}
 .row-note {
   color: var(--bad-ink);
   font-size: 14px;

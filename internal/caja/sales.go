@@ -48,6 +48,8 @@ type soldLine struct {
 	Quantity   int64     `json:"quantity"`
 	Grams      int64     `json:"grams"`
 	TotalCents int64     `json:"total_cents"`
+	// CostCents is what the line cost the owner at the time; absent when the product had no cost.
+	CostCents *int64 `json:"cost_cents,omitempty"`
 }
 
 type bill []soldLine
@@ -109,10 +111,25 @@ func priceLine(line Line, byID map[uuid.UUID]Product) (soldLine, error) {
 		return soldLine{}, ErrCatalogChanged
 	}
 	sold := soldLine{ProductID: p.ID, Name: p.Name, Kind: p.Kind, PriceCents: p.PriceCents}
+	var err error
 	if p.Kind == byWeight {
-		return byWeightLine(sold, line)
+		sold, err = byWeightLine(sold, line)
+	} else {
+		sold, err = byUnitLine(sold, line)
 	}
-	return byUnitLine(sold, line)
+	if err != nil || p.CostCents == nil {
+		return sold, err
+	}
+	sold.CostCents = new(lineCost(*p.CostCents, sold))
+	return sold, nil
+}
+
+// lineCost prices the line at the product's cost; both are bounded, so it cannot overflow.
+func lineCost(cost int64, sold soldLine) int64 {
+	if sold.Kind == byWeight {
+		return roundDiv(cost*sold.Grams, gramsPerKilo)
+	}
+	return cost * sold.Quantity
 }
 
 func byUnitLine(sold soldLine, line Line) (soldLine, error) {
@@ -163,7 +180,7 @@ func (s *Service) productsByID(ctx context.Context, install uuid.UUID, lines []L
 		ids[i] = line.ProductID
 	}
 	rows, _ := s.db.Query(ctx, `
-		SELECT id, name, price_cents, favorite, kind FROM products
+		SELECT id, name, price_cents, favorite, kind, cost_cents FROM products
 		WHERE install_id = $1 AND active AND id = ANY($2)`, install, ids)
 	products, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[Product])
 	if err != nil {

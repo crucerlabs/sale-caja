@@ -109,6 +109,7 @@ var columnNames = map[string]string{
 	"forma":  "kind", "venta": "kind", "unidad": "kind", "tipo": "kind",
 	"código": "barcode", "codigo": "barcode", "código de barras": "barcode", "codigo de barras": "barcode",
 	"existencias": "stock", "cantidad": "stock", "inventario": "stock",
+	"costo": "cost", "cuesta": "cost", "te cuesta": "cost", "costo unitario": "cost",
 }
 
 // ReadList reads what a spreadsheet exports: comma, semicolon or tab, with or without a header.
@@ -221,6 +222,13 @@ func readProduct(columns, record []string) (Product, string) {
 	}
 	if p.Barcode != "" && !barcodePattern.MatchString(p.Barcode) {
 		return p, "el código de barras lleva de 8 a 14 números"
+	}
+	if cells["cost"] != "" {
+		cost, ok := parsePesos(cells["cost"])
+		if !ok || cost < 1 {
+			return p, "el costo debe ser un número, como 15.50"
+		}
+		p.CostCents = &cost
 	}
 	if cells["stock"] != "" {
 		stock, ok := parseStock(cells["stock"], p.Kind)

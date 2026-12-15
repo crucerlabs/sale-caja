@@ -3,7 +3,7 @@ import { attempt, call, pesos, ready, toCents } from "./ui/sale.js";
 
 const find = (selector) => document.querySelector(selector);
 const form = find("#product");
-const { name, kind, price, favorite, low, barcode } = form.elements;
+const { name, kind, price, cost, favorite, low, barcode } = form.elements;
 const stockForm = find("#stock");
 /** The product being edited, or null when adding a new one. */
 let editing = null;
@@ -23,6 +23,7 @@ function startEditing(product) {
   editing = product;
   name.value = product?.name ?? "";
   price.value = product ? (product.price_cents / 100).toFixed(2) : "";
+  cost.value = product?.cost_cents == null ? "" : (product.cost_cents / 100).toFixed(2);
   favorite.checked = product?.favorite ?? false;
   kind.value = product?.kind ?? "unit";
   barcode.value = product?.barcode ?? "";
@@ -50,6 +51,7 @@ function updatePriceLabel() {
   find("#price-label").textContent = weighed
     ? "Precio por kilo, en pesos"
     : "Precio por pieza, en pesos";
+  find("#cost-label").textContent = `Te cuesta ${weighed ? "el kilo" : "por pieza"}, en pesos`;
   find("#low-label").textContent = `Avísame cuando queden (${weighed ? "kg" : "piezas"})`;
   low.step = weighed ? "0.001" : "1";
   low.max = weighed ? "1000000" : "1000000000";
@@ -110,6 +112,14 @@ function stockNote(product) {
 const priceText = (product) =>
   `${pesos(product.price_cents)} ${byWeight(product) ? "el kilo" : "por pieza"}`;
 
+/** What each piece or kilo leaves, when the owner said what it costs. */
+function marginText(product) {
+  if (product.cost_cents == null) return "";
+  const margin = product.price_cents - product.cost_cents;
+  const result = margin >= 0 ? `ganas ${pesos(margin)}` : `pierdes ${pesos(-margin)}`;
+  return `Te cuesta ${pesos(product.cost_cents)} · ${result}`;
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -148,6 +158,8 @@ function catalogRow(product) {
     removeButton(product),
   );
   item.append(head, element("p", "row-price muted", priceText(product)));
+  const margin = marginText(product);
+  if (margin) item.append(element("p", "row-margin muted", margin));
   const note = stockNote(product);
   if (note) item.append(element("p", "row-note", note));
   item.append(actions);
@@ -220,6 +232,7 @@ async function save() {
   const product = {
     name: name.value,
     price_cents: toCents(price.value),
+    cost_cents: cost.value === "" ? null : toCents(cost.value),
     favorite: favorite.checked,
     kind: kind.value,
     barcode: barcode.value.trim(),

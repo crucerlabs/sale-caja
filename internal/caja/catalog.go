@@ -55,6 +55,8 @@ type Product struct {
 	Favorite   bool      `json:"favorite"`
 	Kind       string    `json:"kind"`
 	Barcode    string    `json:"barcode"`
+	// CostCents is what the owner pays, per piece or per kilo; nil when not given. Only the owner sees it.
+	CostCents *int64 `json:"cost_cents"`
 	// Stock is counted in pieces or grams; nil means the owner does not count it. Only the owner sees it.
 	Stock      *int64 `json:"stock"`
 	LowStockAt *int64 `json:"low_stock_at"`
@@ -80,7 +82,7 @@ const (
 // Products are the ones on sale, favorites first.
 func (s *Service) Products(ctx context.Context, install uuid.UUID) ([]Product, error) {
 	rows, _ := s.db.Query(ctx, `
-		SELECT id, name, price_cents, favorite, kind, coalesce(barcode, '') AS barcode, stock, low_stock_at, `+isLow+` AS low FROM products
+		SELECT id, name, price_cents, favorite, kind, coalesce(barcode, '') AS barcode, cost_cents, stock, low_stock_at, `+isLow+` AS low FROM products
 		WHERE install_id = $1 AND active ORDER BY favorite DESC, name`, install)
 	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[Product])
 	if err != nil {
@@ -119,9 +121,9 @@ type querier interface {
 func insertProduct(ctx context.Context, db querier, install uuid.UUID, p Product) (uuid.UUID, error) {
 	var id uuid.UUID
 	err := db.QueryRow(ctx, `
-		INSERT INTO products (install_id, name, price_cents, favorite, kind, low_stock_at, barcode, stock)
-		SELECT $1, $2, $3, $4, $5, $6, nullif($7, ''), $8 WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $9
-		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode, p.Stock, maxProductCount).Scan(&id)
+		INSERT INTO products (install_id, name, price_cents, favorite, kind, low_stock_at, barcode, stock, cost_cents)
+		SELECT $1, $2, $3, $4, $5, $6, nullif($7, ''), $8, $10 WHERE (SELECT count(*) FROM products WHERE install_id = $1 AND active) < $9
+		RETURNING id`, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode, p.Stock, maxProductCount, p.CostCents).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return uuid.Nil, ErrTooMany
 	}
@@ -148,8 +150,8 @@ func (s *Service) UpdateProduct(ctx context.Context, install uuid.UUID, p Produc
 	}
 	tag, err := s.db.Exec(ctx, `
 		UPDATE products SET name = $3, price_cents = $4, favorite = $5, kind = $6, low_stock_at = $7,
-			barcode = nullif($8, ''), stock = CASE WHEN kind = $6 THEN stock END
-		WHERE id = $1 AND install_id = $2 AND active`, p.ID, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode)
+			barcode = nullif($8, ''), cost_cents = $9, stock = CASE WHEN kind = $6 THEN stock END
+		WHERE id = $1 AND install_id = $2 AND active`, p.ID, install, p.Name, p.PriceCents, p.Favorite, p.Kind, p.LowStockAt, p.Barcode, p.CostCents)
 	if err != nil {
 		return catalogError("update product", err)
 	}
@@ -181,7 +183,7 @@ func validProduct(p Product) (Product, error) {
 		p.Kind = byUnit
 	}
 	if (p.Kind != byUnit && p.Kind != byWeight) || p.Name == "" || utf8.RuneCountInString(p.Name) > maxNameLength || p.PriceCents < 1 || p.PriceCents > maxPriceCents ||
-		outOfStockRange(p.LowStockAt) || outOfStockRange(p.Stock) {
+		outOfStockRange(p.LowStockAt) || outOfStockRange(p.Stock) || (p.CostCents != nil && (*p.CostCents < 1 || *p.CostCents > maxPriceCents)) {
 		return p, ErrInvalidProduct
 	}
 	return p, nil

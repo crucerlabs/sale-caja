@@ -27,7 +27,7 @@
     "path": "/events"
   },
   "stores": [
-    "Productos, precios, códigos de barras y existencias de cada comercio",
+    "Productos, precios, costos, códigos de barras y existencias de cada comercio",
     "Cada venta con sus productos y la hora en que se pagó, sin datos de quien pagó"
   ],
   "external_services": []

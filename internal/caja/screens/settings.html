@@ -73,6 +73,10 @@
         <input name="price" type="number" inputmode="decimal" min="0.01" max="{{.MaxPesos}}" step="0.01" required placeholder="0.00" />
       </label>
       <label>
+        <span id="cost-label">Te cuesta por pieza, en pesos</span>
+        <input name="cost" type="number" inputmode="decimal" min="0.01" max="{{.MaxPesos}}" step="0.01" placeholder="Opcional: para ver tu ganancia" />
+      </label>
+      <label>
         Código de barras
         <input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" maxlength="14" autocomplete="off" placeholder="Opcional: escanéalo o escríbelo" />
       </label>

@@ -39,9 +39,11 @@ test("the owner adds a product and the counter sells it", async ({ page, browser
   await settings.getByRole("button", { name: "+ Nuevo producto" }).click();
   await settings.getByLabel("Nombre").fill(name);
   await settings.getByLabel("Precio por pieza, en pesos").fill("22");
+  await settings.getByLabel("Te cuesta por pieza, en pesos").fill("15");
   await settings.getByText("Favorito: sale primero en la caja").click();
   await settings.getByRole("button", { name: "Guardar" }).click();
   await expect(row(settings, name)).toContainText(`★ ${name}`);
+  await expect(row(settings, name)).toContainText("Te cuesta $15.00 · ganas $7.00");
   await expect(row(settings, name)).toContainText("Sin contar");
 
   const register = await openTeamScreen(page, "caja");
