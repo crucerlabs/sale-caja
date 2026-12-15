@@ -147,6 +147,17 @@ Cada día, la acción **actualizar** busca una versión nueva del kit y de SALE.
 6. Corre `make registro SALE=<SALE_CORE_URL> DIRECCION=<la de tu módulo>` y pega la llave: te contesta el **secreto** una sola vez.
 7. Cambia el provisional por ese secreto en tu servidor. **Nunca lo pongas en el repositorio.**
 
+### En Render, sin instalar nada
+
+[`render.yaml`](render.yaml) ya describe el servidor y la base (PostgreSQL 18, migrada antes de cada versión). Cuesta unos 13 dólares al mes: el plan gratis se duerme a los 15 minutos y borra la base a los 30 días, y eso no sirve para una tienda.
+
+1. En [Render](https://dashboard.render.com): **New → Blueprint**, conecta tu GitHub y elige este repositorio.
+2. Te pide las cuatro direcciones que te dio SALE. Ponlas y dale **Deploy**. Al terminar, copia la dirección de `caja` (algo como `https://caja-xxxx.onrender.com`).
+3. En tu terminal: `make registro SALE=<SALE_CORE_URL> DIRECCION=<la dirección de caja>` y pega la llave.
+4. En Render, `caja` → **Environment**: cambia `SALE_MODULE_SECRET` por el secreto que te contestó y guarda. Se reinicia solo.
+
+Cada `git push` a `main` publica una versión nueva.
+
 ### En Google Cloud, con un comando
 
 Los pasos 2, 5 y 7 ya están hechos en [`infra/publicar.sh`](infra/publicar.sh): Cloud Run para el servidor, con https; Cloud SQL con PostgreSQL 18 para los datos, y Secret Manager para las contraseñas. Es lo mismo que usa SALE. La base más chica cuesta unos 10 dólares al mes; Cloud Run, casi nada con el tráfico de una tienda.
