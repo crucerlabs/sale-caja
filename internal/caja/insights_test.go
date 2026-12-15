@@ -120,3 +120,53 @@ func TestInsightsShowTheStrongDaysAndHours(t *testing.T) {
 		t.Errorf("heat = %+v, want %+v", heat, want)
 	}
 }
+
+func TestInsightsSayWhenEachCountedProductRunsOut(t *testing.T) {
+	m := newModule(t)
+	install := uuid.New()
+	leche := m.addProduct(t, install, `{"name":"Leche","price_cents":2800,"stock":100}`)
+	jamon := m.addProduct(t, install, `{"name":"Jamón","price_cents":18000,"kind":"weight","stock":100000}`)
+	queso := m.addProduct(t, install, `{"name":"Queso","price_cents":15000,"kind":"weight","stock":100000}`)
+	coca := m.addProduct(t, install, `{"name":"Coca","price_cents":2200,"stock":100}`)
+	bolillo := m.addProduct(t, install, `{"name":"Bolillo","price_cents":300}`)
+	receiver := m.receiver(t)
+	sell := func(line, at string) { m.paidAt(t, receiver, m.sell(t, install, `[`+line+`]`), at) }
+	piece := func(id uuid.UUID, n string) string {
+		return `{"product_id":"` + id.String() + `","quantity":` + n + `}`
+	}
+	grams := func(id uuid.UUID, g string) string { return `{"product_id":"` + id.String() + `","grams":` + g + `}` }
+
+	// Four weeks back, today included: 28 liters is one a day, 5.6 kg of ham 200 g a day.
+	sell(piece(leche, "20"), m.daysAgo(t, 27)+" 10:00")
+	sell(piece(leche, "8"), m.daysAgo(t, 0)+" 10:00")
+	sell(grams(jamon, "5600"), m.daysAgo(t, 3)+" 10:00")
+	sell(grams(queso, "2300"), m.daysAgo(t, 1)+" 10:00")
+	sell(piece(leche, "50"), m.daysAgo(t, 28)+" 10:00")  // older than four weeks
+	sell(piece(coca, "5"), m.daysAgo(t, 40)+" 10:00")    // counted, but nothing sold lately
+	sell(piece(bolillo, "30"), m.daysAgo(t, 0)+" 11:00") // sold, but nobody counts it
+	count := func(id uuid.UUID, n string) {
+		if w := m.do("PUT", "/settings/products/"+id.String()+"/stock", `{"count":`+n+`}`); w.Code >= 300 {
+			t.Fatalf("count: %d %s", w.Code, w.Body)
+		}
+	}
+	count(leche, "3")
+	count(jamon, "800")
+	count(queso, "100")
+
+	m.core.SignIn(&sale.Merchant{InstallID: install})
+	got := m.insights(t, "?days=90").Runout // the period chosen does not change the pace
+	want := []caja.Runout{
+		// 2300 g in 28 days is 82 g a day: 100 g last a day; a week needs 575 g, so 475 more, ordered as 500.
+		{ProductID: queso, Name: "Queso", Kind: "weight", Stock: 100, PerDay: 82.14, DaysLeft: 1.2, Restock: 500},
+		{ProductID: leche, Name: "Leche", Kind: "unit", Stock: 3, PerDay: 1, DaysLeft: 3, Restock: 4},
+		{ProductID: jamon, Name: "Jamón", Kind: "weight", Stock: 800, PerDay: 200, DaysLeft: 4, Restock: 600},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("runout = %+v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("runout[%d] = %+v, want %+v", i, got[i], want[i])
+		}
+	}
+}

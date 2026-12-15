@@ -1,5 +1,7 @@
 // Takes the README screenshots: `make capturas`, with `make dev` running.
 // It replaces the example store's catalog in your local SALE, so it never runs with `make e2e`.
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { expect, type Frame, type Page, test } from "@playwright/test";
 import { openMerchantScreen, openTeamScreen, payAsTeam } from "./sale";
 
@@ -14,12 +16,13 @@ type Demo = {
   favorite?: boolean;
   stock?: number;
   low?: number;
+  cost?: number;
 };
 
 // Stock and warnings are in pieces, or grams for what is sold by weight.
 const catalog: Demo[] = [
-  { name: "Coca-Cola 600 ml", price: 2200, favorite: true, stock: 24, low: 6 },
-  { name: "Bolillo", price: 300, favorite: true, stock: 60, low: 10 },
+  { name: "Coca-Cola 600 ml", price: 2200, favorite: true, stock: 24, low: 6, cost: 1550 },
+  { name: "Bolillo", price: 300, favorite: true, stock: 60, low: 10, cost: 180 },
   {
     name: "Tortillas de maíz",
     price: 2800,
@@ -30,7 +33,7 @@ const catalog: Demo[] = [
   },
   { name: "Jamón de pavo", price: 18_000, kind: "weight", favorite: true, stock: 2_500, low: 500 },
   { name: "Queso panela", price: 16_000, kind: "weight", favorite: true, stock: 1_800, low: 500 },
-  { name: "Leche entera 1 L", price: 2900, favorite: true, stock: 2, low: 4 },
+  { name: "Leche entera 1 L", price: 2900, favorite: true, stock: 2, low: 4, cost: 2350 },
   { name: "Huevo blanco", price: 4200, kind: "weight", stock: 800, low: 1_000 },
   { name: "Sabritas 45 g", price: 1900, stock: 18, low: 5 },
   { name: "Jabón Zote", price: 2400 },
@@ -51,6 +54,7 @@ async function seed(settings: Frame) {
         kind: p.kind ?? "unit",
         favorite: p.favorite ?? false,
         low_stock_at: p.low ?? null,
+        cost_cents: p.cost ?? null,
       });
       if (p.stock) await call("POST", `settings/products/${id}/stock`, { received: p.stock });
     }
@@ -150,6 +154,25 @@ test("capturas para el README", async ({ browser }) => {
     await expect(settings.getByRole("definition").nth(1)).toHaveText("3", { timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   await capture(owner, "corte");
+
+  // Four weeks of copies of today's bills, so the trend, the map and the pace have something to show.
+  execSync(
+    "docker compose -f ../dev/compose.yaml exec -T postgres psql -q -v ON_ERROR_STOP=1 -U modulo -d modulo",
+    {
+      input: readFileSync("historia.sql"),
+    },
+  );
+  const insights = await (
+    await browser.newContext({ viewport: { width: 390, height: 800 } })
+  ).newPage();
+  await insights.goto(String(await owner.locator("iframe").getAttribute("src")));
+  await insights.getByRole("button", { name: "Análisis", exact: true }).click();
+  await expect(insights.getByText(/^Lo más fuerte: /)).toBeVisible();
+  await insights.screenshot({
+    path: `${shots}/analisis.png`,
+    fullPage: true,
+    animations: "disabled",
+  });
 
   await settings.getByRole("button", { name: "Productos" }).click();
   await settings.getByRole("button", { name: "Agregar varios" }).first().click();

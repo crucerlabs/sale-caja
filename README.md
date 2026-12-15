@@ -41,28 +41,31 @@ Del celular a la computadora del mostrador: en una pantalla ancha, la cuenta que
 <p align="center">
   <img src="docs/capturas/corte.png" width="30%" alt="Corte del día de hoy: vendiste $264, 3 ventas, promedio $88. Lo más vendido: Coca-Cola 600 ml, 5 piezas, $110; leche, jamón, queso y bolillo.">
   &nbsp;
-  <img src="docs/capturas/ajustes.png" width="30%" alt="Tus productos: un recuadro Por acabarse con leche y huevo, y cada producto con su precio, sus existencias en una etiqueta verde y los botones Recibí, Contar, Cambiar y Quitar.">
+  <img src="docs/capturas/analisis.png" width="30%" alt="Análisis de 7 días: vendiste, ventas, promedio y ganancia comparados con los 7 días anteriores; ventas por día en barras; días y horas fuertes en un mapa de calor; y cuándo se acaba cada producto con cuánto pedir.">
   &nbsp;
-  <img src="docs/capturas/agregar-varios.png" width="30%" alt="Agregar varios: productos comunes por categoría, cada uno con una casilla y su precio, y el botón Guardar 2 productos.">
+  <img src="docs/capturas/ajustes.png" width="30%" alt="Tus productos: un recuadro Por acabarse con leche y huevo, y cada producto con su precio, sus existencias en una etiqueta verde y los botones Recibí, Contar, Cambiar y Quitar.">
 </p>
 
-| Qué                | Cómo                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| **Corte del día**  | Cuánto vendiste, cuántas ventas, el promedio, lo más vendido y las ventas por hora. Con las flechas ves días anteriores   |
-| **Agregar varios** | Palomea lo que vendes de más de 50 productos comunes y ponle tu precio, o sube tu lista de Excel o Google Sheets como CSV |
-| **Cada producto**  | Precio por pieza o por kilo, favorito y, si quieres, código de barras                                                     |
-| **Existencias**    | Opcionales. **Recibí** suma lo que llegó y **Contar** anota lo que hay. Lo que no cuentes se vende igual                  |
-| **Por acabarse**   | Pon "Avísame cuando queden…" y el producto sube a tu lista y se marca en la caja                                          |
+| Qué                | Cómo                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Corte del día**  | Cuánto vendiste, cuántas ventas, el promedio, lo más vendido y las ventas por hora. Con las flechas ves días anteriores                                                       |
+| **Análisis**       | Elige 7, 30 o 90 días y compáralos con los anteriores: ventas por día, tus días y horas fuertes, tu ganancia y cuándo se acaba cada producto, con cuánto pedir para la semana |
+| **Agregar varios** | Palomea lo que vendes de más de 50 productos comunes y ponle tu precio, o sube tu lista de Excel o Google Sheets como CSV                                                     |
+| **Cada producto**  | Precio por pieza o por kilo, favorito y, si quieres, código de barras y **cuánto te cuesta**, para ver tu ganancia. Quien atiende no ve el costo                              |
+| **Existencias**    | Opcionales. **Recibí** suma lo que llegó y **Contar** anota lo que hay. Lo que no cuentes se vende igual                                                                      |
+| **Por acabarse**   | Pon "Avísame cuando queden…" y el producto sube a tu lista y se marca en la caja                                                                                              |
 
-La lista solo necesita **nombre** y **precio**; si quieres, también **forma** (pieza o kilo), **código** y **existencias**. Se guarda toda o nada: si un renglón está mal, te dice cuál.
+La lista solo necesita **nombre** y **precio**; si quieres, también **forma** (pieza o kilo), **código**, **existencias** y **costo**. Se guarda toda o nada: si un renglón está mal, te dice cuál.
 
 ```csv
-nombre,precio,forma,código,existencias
-Refresco 600 ml,22,pieza,7501234567895,48
-Queso panela,160,kilo,,2.5
+nombre,precio,forma,código,existencias,costo
+Refresco 600 ml,22,pieza,7501234567895,48,15.50
+Queso panela,160,kilo,,2.5,115
 ```
 
 <p align="center">
+  <img src="docs/capturas/agregar-varios.png" width="30%" alt="Agregar varios: productos comunes por categoría, cada uno con una casilla y su precio, y el botón Guardar 2 productos.">
+  &nbsp;
   <img src="docs/capturas/recibir.png" width="30%" alt="Recibir mercancía: debajo de Coca-Cola 600 ml se abre ¿Cuánto llegó? con 24 piezas y el botón Anotar.">
 </p>
 
@@ -72,6 +75,8 @@ Queso panela,160,kilo,,2.5
 - **Las existencias bajan cuando SALE confirma el pago**, una sola vez por venta. Una cuenta que nadie pagó no descuenta nada.
 - **Solo cuenta lo que se cobra con SALE.** Lo que vendes en efectivo, corrígelo con **Contar**.
 - **Límites por cuenta:** 50 renglones y $50,000. Por peso, de 1 g a 50 kg. Varios, hasta $10,000.
+- **La ganancia** cuenta solo lo vendido con costo, y usa el costo del día de la venta: si cambias un costo, lo pasado no cambia.
+- **Cuándo se acaba** va con lo vendido en las últimas 4 semanas, y solo enseña productos que cuentas.
 - **El corte** suma solo las cuentas pagadas, de medianoche a medianoche, hora del centro de México.
 - **Qué guarda:** productos, precios, códigos, existencias y cada venta con la hora del pago. Nada de quien paga.
 

@@ -670,6 +670,38 @@ span.heat-cell {
   outline-offset: 1px;
 }
 
+.runout {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.runout-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.runout-name {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+.runout-name .muted {
+  font-weight: 400;
+}
+.runout-days.soon {
+  color: var(--bad-ink);
+  font-weight: 600;
+}
+.runout-order {
+  text-align: end;
+}
+#in-runout-empty .link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+}
+
 /* Last, so it beats the display rules above that share its specificity. */
 [hidden] {
   display: none;

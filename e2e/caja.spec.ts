@@ -278,6 +278,10 @@ test("a paid sale adds to the insights, with its profit", async ({ page, browser
   await settings.getByLabel("Te cuesta por pieza, en pesos").fill("20");
   await settings.getByRole("button", { name: "Guardar" }).click();
   await expect(row(settings, name)).toContainText("ganas $17.00");
+  await settings.getByRole("button", { name: `Recibí ${name}` }).click();
+  await settings.getByLabel("¿Cuánto llegó? (piezas)").fill("2");
+  await settings.getByRole("button", { name: "Anotar" }).click();
+  await expect(row(settings, name)).toContainText("Quedan 2");
 
   // Other tests sell too: compare with what the week had before this sale.
   const profit = settings.locator("#in-profit");
@@ -305,6 +309,13 @@ test("a paid sale adds to the insights, with its profit", async ({ page, browser
     expect(await cents()).toBe(before + 3400);
   }).toPass({ timeout: 15_000 });
   await expect(settings.getByText(/^Tu mejor día: /)).toBeVisible();
+  // Both pieces sold: none left, and a week at that pace needs one more.
+  await expect(
+    settings
+      .getByRole("list", { name: "Cuándo se acaba" })
+      .getByRole("listitem")
+      .filter({ hasText: name }),
+  ).toContainText(/Ya no hay.*Pide 1 pieza/);
   // The sale just paid lights its weekday and hour: touching it says what it sold.
   await expect(
     settings.getByText(/^Lo más fuerte: los \S+ de \d+ [ap]m a \d+ [ap]m, \$/),

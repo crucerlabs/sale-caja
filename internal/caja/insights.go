@@ -1,9 +1,12 @@
 package caja
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"math"
+	"slices"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -25,7 +28,28 @@ type Insights struct {
 	Daily    []DaySales `json:"daily"`
 	// Heat has only the weekday and hour pairs that sold, Monday 1 to Sunday 7.
 	Heat []WeekHourSales `json:"heat"`
+	// Runout lists the counted products that sold lately, the first to run out first.
+	Runout []Runout `json:"runout"`
 }
+
+// Runout is how long a product lasts at its pace of the last four weeks, in pieces or grams like its stock.
+type Runout struct {
+	ProductID uuid.UUID `json:"product_id"`
+	Name      string    `json:"name"`
+	Kind      string    `json:"kind"`
+	Stock     int64     `json:"stock"`
+	PerDay    float64   `json:"per_day"`
+	DaysLeft  float64   `json:"days_left"`
+	// Restock is what covers a week at that pace: whole pieces, or grams rounded up to 100.
+	Restock int64 `json:"restock"`
+}
+
+const (
+	paceDays    = 28
+	restockDays = 7
+	maxRunout   = 20
+	gramsStep   = 100
+)
 
 // Totals counts paid bills by what each one added up to. Profit counts only lines that had a cost,
 // and CostedCents says how much of the sales that was.
@@ -75,10 +99,12 @@ func (s *Service) Insights(ctx context.Context, install uuid.UUID, days int) (In
 	}
 	report := Insights{Days: days}
 	// The database knows the stores' time zone, so the server image needs no time zone files.
-	var from, to, before, beforeEnd string
+	var from, to, before, beforeEnd, paceFrom string
 	err := s.db.QueryRow(ctx, `
-		SELECT (today - $1::int + 1)::text, today::text, (today - 2 * $1::int + 1)::text, (today - $1::int)::text
-		FROM (SELECT (now() AT TIME ZONE '`+storeTime+`')::date AS today) t`, days).Scan(&from, &to, &before, &beforeEnd)
+		SELECT (today - $1::int + 1)::text, today::text, (today - 2 * $1::int + 1)::text, (today - $1::int)::text,
+			(today - $2::int + 1)::text
+		FROM (SELECT (now() AT TIME ZONE '`+storeTime+`')::date AS today) t`, days, paceDays).
+		Scan(&from, &to, &before, &beforeEnd, &paceFrom)
 	if err != nil {
 		return Insights{}, fmt.Errorf("read the period: %w", err)
 	}
@@ -92,6 +118,9 @@ func (s *Service) Insights(ctx context.Context, install uuid.UUID, days int) (In
 		return Insights{}, err
 	}
 	if report.Heat, err = s.heat(ctx, install, from, to); err != nil {
+		return Insights{}, err
+	}
+	if report.Runout, err = s.runout(ctx, install, paceFrom, to); err != nil {
 		return Insights{}, err
 	}
 	return report, nil
@@ -145,3 +174,55 @@ func (s *Service) heat(ctx context.Context, install uuid.UUID, from, to string) 
 	}
 	return hours, nil
 }
+
+func (s *Service) runout(ctx context.Context, install uuid.UUID, from, to string) ([]Runout, error) {
+	rows, _ := s.db.Query(ctx, `
+		WITH paid AS (`+paidBetween+`),
+		sold AS (
+			SELECT (l->>'product_id')::uuid AS id, l->>'kind' AS kind,
+				sum(CASE WHEN l->>'kind' = 'weight' THEN (l->>'grams')::bigint ELSE (l->>'quantity')::bigint END)::bigint AS sold
+			FROM paid, jsonb_array_elements(paid.lines) l WHERE l->>'kind' IN ('unit', 'weight') GROUP BY 1, 2)
+		SELECT p.id, p.name, p.kind, p.stock, sold.sold FROM products p JOIN sold ON sold.id = p.id AND sold.kind = p.kind
+		WHERE p.install_id = $1 AND p.active AND p.stock IS NOT NULL`,
+		install, from, to)
+	type counted struct {
+		ID    uuid.UUID
+		Name  string
+		Kind  string
+		Stock int64
+		Sold  int64
+	}
+	products, err := pgx.CollectRows(rows, pgx.RowToStructByPos[counted])
+	if err != nil {
+		return nil, fmt.Errorf("read the pace: %w", err)
+	}
+	list := make([]Runout, 0, len(products))
+	for _, p := range products {
+		list = append(list, Runout{
+			ProductID: p.ID, Name: p.Name, Kind: p.Kind, Stock: p.Stock,
+			PerDay:   roundTo(float64(p.Sold)/paceDays, 100),
+			DaysLeft: roundTo(max(0, float64(p.Stock)*paceDays/float64(p.Sold)), 10),
+			Restock:  restock(p.Kind, p.Stock, p.Sold),
+		})
+	}
+	slices.SortFunc(list, func(a, b Runout) int {
+		return cmp.Or(cmp.Compare(a.DaysLeft, b.DaysLeft), cmp.Compare(a.Name, b.Name))
+	})
+	return list[:min(len(list), maxRunout)], nil
+}
+
+// restock is what is missing to cover a week, in whole units of what sold in four weeks: sold/4 per week.
+func restock(kind string, stock, sold int64) int64 {
+	missing := sold*restockDays - stock*paceDays // in 28ths of a piece or gram
+	if missing <= 0 {
+		return 0
+	}
+	if kind == byWeight {
+		return ceilDiv(missing, paceDays*gramsStep) * gramsStep
+	}
+	return ceilDiv(missing, paceDays)
+}
+
+func ceilDiv(a, b int64) int64 { return (a + b - 1) / b }
+
+func roundTo(x, per float64) float64 { return math.Round(x*per) / per }

@@ -4,6 +4,8 @@ import { attempt, call, pesos } from "./ui/sale.js";
 const find = (selector) => document.querySelector(selector);
 /** The period on screen, in days. */
 let days = 7;
+/** Days of sales the restock covers: within them a product is about to run out. */
+const restockDays = 7;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -158,8 +160,45 @@ function renderHeat(heat) {
   find("#in-heat").replaceChildren(...grid);
 }
 
+function amountText(kind, amount) {
+  if (kind === "weight")
+    return amount < 1000 ? `${amount} g` : `${(amount / 1000).toLocaleString("es-MX")} kg`;
+  return `${amount} ${amount === 1 ? "pieza" : "piezas"}`;
+}
+
+function lastsText(product) {
+  if (product.stock <= 0) return "Ya no hay";
+  if (product.days_left < 1) return "Se acaba hoy";
+  const days = Math.round(product.days_left);
+  return days === 1 ? "Alcanza para 1 día" : `Alcanza unos ${days} días`;
+}
+
+function runoutRow(product) {
+  const row = element("li", "runout-row");
+  const what = element("span", "runout-name", product.name);
+  const left = Math.max(0, product.stock);
+  const verb = left === 1 && product.kind !== "weight" ? "queda" : "quedan";
+  what.append(element("span", "muted", ` · ${verb} ${amountText(product.kind, left)}`));
+  const lasts = element("span", "runout-days", lastsText(product));
+  if (product.days_left < restockDays) lasts.classList.add("soon");
+  const order =
+    product.restock > 0
+      ? element("strong", "runout-order", `Pide ${amountText(product.kind, product.restock)}`)
+      : element("span", "runout-order muted", "Te alcanza la semana");
+  row.append(what, lasts, order);
+  return row;
+}
+
+/** It goes by the last four weeks whatever the period, so it shows even in a quiet week. */
+function renderRunout(runout) {
+  find("#in-runout").replaceChildren(...runout.map(runoutRow));
+  find("#in-runout").hidden = runout.length === 0;
+  find("#in-runout-empty").hidden = runout.length > 0;
+}
+
 function render(report) {
   renderTotals(report);
+  renderRunout(report.runout);
   const empty = report.current.sales === 0;
   find("#in-empty").hidden = !empty;
   find("#in-trend-section").hidden = empty;
@@ -182,4 +221,5 @@ for (const button of document.querySelectorAll(".periods button")) {
   });
 }
 find("#in-add-costs").addEventListener("click", () => show("products"));
+find("#in-count-stock").addEventListener("click", () => show("products"));
 onOpen("insights", () => attempt(load));
