@@ -9,6 +9,8 @@
 
 No es otra app: vive en **SALE Cobros** (quien atiende) y en **SALE Negocio** (el dueño). Nunca cobra ni guarda nada de quien paga.
 
+> **¿Vas a hacer tu propio módulo?** Caja ya está publicada y registrada en SALE. En [docs/referencia](docs/referencia/README.md) está la idea, qué copiar, los planes y revisiones con que se hizo y los tropiezos ya resueltos.
+
 <img src="docs/capturas/pasos.png" width="100%" alt="1. Tocas los productos. 2. SALE manda el cobro. 3. Bajan tus existencias.">
 
 ## Cómo se usa

@@ -15,7 +15,7 @@ Quien pide el cambio puede no saber programar. Háblale en su idioma, corto y si
 
 Las decisiones que cambian qué hace el módulo o cómo se ve son de quien lo pidió: explícale las opciones en corto, con tu recomendación, y pregúntale. Lo que aprendas del proyecto y haya que recordar siempre va en este archivo o, con `dev-sync-skills`, en `.claude/skills/_shared/project-profile.md`.
 
-Este módulo es **Caja**: sustituyó a Propina, el ejemplo de la plantilla. La migración `00001` es del kit y se queda. El plan vive en `scratch/specs/`. Quién hizo el módulo no va en la ficha: lo registra SALE.
+Este módulo es **Caja**: sustituyó a Propina, el ejemplo de la plantilla. La migración `00001` es del kit y se queda. El plan de trabajo en curso vive en `scratch/specs/` (no se sube); los planes terminados, sus revisiones y las fricciones con la plantilla están en `docs/referencia/`. Caja es **el módulo de referencia**: si cambias algo que otro módulo copiaría (patrones, `infra/`, `e2e/sale.ts`), actualiza también `docs/referencia/README.md`, y anota cada tropiezo nuevo en `docs/referencia/fricciones.md`. Quién hizo el módulo no va en la ficha: lo registra SALE.
 
 **Publicar y registrar lo hace la persona**, siguiendo "Para publicarlo" del `README.md`. La llave la escribe ella en su terminal con `make registro`, y el secreto que le contesta lo pone ella en su servidor: nunca se los pidas en el chat ni los guardes en el repositorio. Tú preparas la ficha y le dices qué revisará SALE.
 
@@ -42,11 +42,13 @@ Este módulo es **Caja**: sustituyó a Propina, el ejemplo de la plantilla. La m
 
 ## Mapa
 
-| Dónde            | Qué                                                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `kit/contract/`  | El contrato: `capabilities.md`, `screens.md`, `events.md`, `openapi.yaml`, `schemas/`                                   |
-| `kit/sale/`      | `Client` (proponer, `AsMerchant`), `Receiver` (eventos), `Render` (pantallas), `OpenDB`, `Migrate`, `Handler` y `Serve` |
-| `kit/saletest/`  | Base aparte, eventos firmados y un SALE falso para las pruebas                                                          |
-| `internal/caja/` | Catálogo, existencias, ventas, pantallas (`team` y `merchant`) y sus pruebas                                            |
-| `cmd/server/`    | Variables, rutas y arranque                                                                                             |
-| `e2e/sale.ts`    | Pagar y entrar como comercio en las pruebas de navegador; `openTeamScreen` y `payAsTeam` para la caja                   |
+| Dónde              | Qué                                                                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `kit/contract/`    | El contrato: `capabilities.md`, `screens.md`, `events.md`, `openapi.yaml`, `schemas/`                                   |
+| `kit/sale/`        | `Client` (proponer, `AsMerchant`), `Receiver` (eventos), `Render` (pantallas), `OpenDB`, `Migrate`, `Handler` y `Serve` |
+| `kit/saletest/`    | Base aparte, eventos firmados y un SALE falso para las pruebas                                                          |
+| `internal/caja/`   | Catálogo, existencias, ventas, pantallas (`team` y `merchant`) y sus pruebas                                            |
+| `cmd/server/`      | Variables, rutas y arranque                                                                                             |
+| `e2e/sale.ts`      | Pagar y entrar como comercio en las pruebas de navegador; `openTeamScreen` y `payAsTeam` para la caja                   |
+| `infra/`           | Publicar en Google Cloud: `make publicar` y `make secreto`                                                              |
+| `docs/referencia/` | Caja como ejemplo para módulos nuevos: la idea, qué copiar, planes, revisiones y fricciones                             |
