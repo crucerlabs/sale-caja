@@ -40,12 +40,6 @@ func run(log *slog.Logger, args []string) error {
 		}
 		return sale.Migrate(ctx, db, migrations.FS)
 	}
-	// Hosts with no step before each deploy, like Render's free plan, migrate here; only safe with one instance.
-	if os.Getenv("MODULE_MIGRATE_ON_START") == "true" {
-		if err := sale.Migrate(ctx, db, migrations.FS); err != nil {
-			return err
-		}
-	}
 
 	var manifest struct {
 		ID string `json:"id"`

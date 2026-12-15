@@ -147,26 +147,17 @@ Cada día, la acción **actualizar** busca una versión nueva del kit y de SALE.
 6. Corre `make registro SALE=<SALE_CORE_URL> DIRECCION=<la de tu módulo>` y pega la llave: te contesta el **secreto** una sola vez.
 7. Cambia el provisional por ese secreto en tu servidor. **Nunca lo pongas en el repositorio.**
 
-### En Render, sin instalar nada
-
-[`render.yaml`](render.yaml) ya describe el servidor y la base (PostgreSQL 18), en el **plan gratis**: sirve para probarlo tú. Se duerme a los 15 minutos sin uso y tarda cerca de un minuto en despertar, y la base se borra a los 30 días. Antes de que lo use una tienda, pasa los dos a planes de paga (unos 13 dólares al mes): el archivo dice cómo.
-
-1. En [Render](https://dashboard.render.com): **New → Blueprint**, conecta tu GitHub y elige este repositorio.
-2. Te pide las cuatro direcciones que te dio SALE. Ponlas y dale **Deploy**. Al terminar, copia la dirección de `caja` (algo como `https://caja-xxxx.onrender.com`).
-3. En tu terminal: `make registro SALE=<SALE_CORE_URL> DIRECCION=<la dirección de caja>` y pega la llave.
-4. En Render, `caja` → **Environment**: cambia `SALE_MODULE_SECRET` por el secreto que te contestó y guarda. Se reinicia solo.
-
-Cada `git push` a `main` publica una versión nueva.
-
 ### En Google Cloud, con un comando
 
-Los pasos 2, 5 y 7 ya están hechos en [`infra/publicar.sh`](infra/publicar.sh): Cloud Run para el servidor, con https; Cloud SQL con PostgreSQL 18 para los datos, y Secret Manager para las contraseñas. Es lo mismo que usa SALE. La base más chica cuesta unos 10 dólares al mes; Cloud Run, casi nada con el tráfico de una tienda.
+[`infra/publicar.sh`](infra/publicar.sh) hace los pasos 2, 5 y 7: Cloud Run para el servidor, con https; Cloud SQL con PostgreSQL 18 para los datos, y Secret Manager para las contraseñas. Es lo mismo que usa SALE.
 
-1. Instala [gcloud](https://cloud.google.com/sdk/docs/install) y entra con `gcloud auth login`. Necesitas un proyecto con facturación activa.
+**Sirve para muchos módulos.** Todos comparten una sola base (`modulos`), y cada uno tiene ahí su propia base, usuario y secretos: ninguno lee los datos de otro. Copia `infra/` a cada módulo y corre `make publicar` en cada uno. Cada servidor se duerme cuando nadie lo usa y despierta en uno o dos segundos. La base compartida cuesta unos 25 dólares al mes, tengas uno o 20 módulos; Cloud Run, casi nada con el tráfico de una tienda.
+
+1. Instala [gcloud](https://cloud.google.com/sdk/docs/install) y entra con `gcloud auth login`. Necesitas un proyecto con facturación activa: el mismo para todos tus módulos.
 2. Copia `infra/produccion.env.example` como `infra/produccion.env` y pon el ID del proyecto y las cuatro direcciones que te dio SALE.
-3. `make publicar`. La primera vez crea todo (la base tarda unos 10 minutos) y al final te dice la dirección de Caja.
-4. `make registro SALE=<SALE_CORE_URL> DIRECCION=<la dirección de Caja>` y pega la llave.
-5. `make secreto` y pega el secreto que te contestó. Caja se reinicia con él.
+3. `make publicar`. La primera vez crea la base compartida (tarda unos 10 minutos); al final te dice la dirección del módulo.
+4. `make registro SALE=<SALE_CORE_URL> DIRECCION=<la dirección del módulo>` y pega la llave.
+5. `make secreto` y pega el secreto que te contestó. El módulo se reinicia con él.
 
 Para cada versión nueva, solo `make publicar`: migra la base antes de cambiar el servidor.
 
